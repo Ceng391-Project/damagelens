@@ -8,7 +8,7 @@ import torch
 import torch.nn.functional as F
 
 from . import RUNS_DIR
-from .augment import flip_rotate, misregister
+from .augment import colour_jitter, flip_rotate, misregister, random_shadow
 from .data import load_kate
 from .metrics import best_threshold, binary_scores
 from .models import build_unet, normalize, predict, save_model
@@ -32,7 +32,7 @@ def negatives_from_pre(pairs, n: int, seed: int = 0):
     return np.stack(out), np.zeros((len(out),) + pairs[0].mask.shape, np.uint8)
 
 
-def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=0, pos_weight=5.0, seed=0, log=print):
+def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=0, colour_aug=False, shadow_aug=False, pos_weight=5.0, seed=0, log=print):
     torch.manual_seed(seed); np.random.seed(seed)
     dev = device()
     xtr, ytr = stack(train)
@@ -52,6 +52,10 @@ def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=
             idx = perm[i:i + batch]
             x, y = normalize(xtr[idx].to(dev)), ytr[idx].to(dev).float()
             x, y = flip_rotate(x, y); x = misregister(x, shift_px)
+            if colour_aug:
+                x = colour_jitter(x)
+            if shadow_aug:
+                x = random_shadow(x)
             out = model(x)
             loss = F.binary_cross_entropy_with_logits(out, y, pos_weight=torch.tensor(pos_weight, device=dev)) + dice(out, y)
             opt.zero_grad(); loss.backward(); opt.step()
@@ -71,9 +75,11 @@ def main(argv=None):
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--shift-px", type=int, default=0, help="random pre-image misregistration during training")
     ap.add_argument("--negatives", type=int, default=0, help="number of synthetic undamaged (pre, pre) tiles to add")
+    ap.add_argument("--colour-aug", action="store_true", help="random brightness, contrast and colour jitter on pre/post")
+    ap.add_argument("--shadow-aug", action="store_true", help="random half-plane shadow simulation on pre/post")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
-    model, info = train_binary(load_kate("train"), load_kate("validation"), a.epochs, shift_px=a.shift_px, negatives=a.negatives, seed=a.seed)
+    model, info = train_binary(load_kate("train"), load_kate("validation"), a.epochs, shift_px=a.shift_px, negatives=a.negatives, colour_aug=a.colour_aug, shadow_aug=a.shadow_aug, seed=a.seed)
     test = load_kate("test")
     prob = predict(model, np.stack([p.pre for p in test]), np.stack([p.post for p in test]))
     info["test"] = {k: float(v) for k, v in binary_scores(prob > info["thr"], np.stack([p.mask for p in test])).items()}
