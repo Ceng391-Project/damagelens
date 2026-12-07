@@ -2,7 +2,7 @@ import numpy as np
 import torch
 
 from damagelens.align import apply_shift, estimate_shift, register_orb, register_phase
-from damagelens.augment import misregister
+from damagelens.augment import colour_jitter, misregister, random_shadow
 from damagelens.baselines import BASELINES, dnbr
 from damagelens.data import tiles
 from damagelens.metrics import binary_scores, building_confusion, xview2_scores
@@ -76,3 +76,16 @@ def test_model_forward_and_misregister():
     x = torch.rand(2, 6, 32, 32)
     y = misregister(x, 4)
     assert torch.equal(y[:, 3:], x[:, 3:]) and not torch.equal(y[:, :3], x[:, :3])
+
+
+def test_colour_jitter_and_shadow():
+    torch.manual_seed(0)
+    x = torch.rand(4, 6, 32, 32)
+    c = colour_jitter(x, p=1.0)
+    s = random_shadow(x, p=1.0)
+    assert c.shape == x.shape and s.shape == x.shape
+    assert torch.isfinite(c).all() and torch.isfinite(s).all()
+    assert not torch.equal(c, x) and not torch.equal(s, x)
+    # p=0 must leave input unchanged
+    assert torch.equal(colour_jitter(x, p=0.0), x)
+    assert torch.equal(random_shadow(x, p=0.0), x)
