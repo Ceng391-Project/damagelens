@@ -7,7 +7,7 @@ const ctx = canvases.map((c) => c.getContext("2d"));
 
 let manifest = null, order = [], idx = 0;
 let ann = null, imgs = { pre: null, post: null };
-let cls = "damaged", draft = [], selected = -1, hide = false, blink = false;
+let cls = "damaged", draft = [], selected = -1, hide = false, blink = false, rot = 0;
 let view = { s: 1, x: 0, y: 0 };            // image px -> canvas px: c = s * p + (x, y)
 let saveTimer = null, saving = false, dirty = false;
 
@@ -73,7 +73,15 @@ function fitCanvases() {
 
 function toImage(c, e) {
   const r = c.getBoundingClientRect(), k = c.width / r.width;
-  return [((e.clientX - r.left) * k - view.x) / view.s, ((e.clientY - r.top) * k - view.y) / view.s];
+  let cx = (e.clientX - r.left) * k, cy = (e.clientY - r.top) * k;
+  if (rot) {
+    const hw = c.width / 2, hh = c.height / 2;
+    const dx = cx - hw, dy = cy - hh;
+    if (rot === 1) { cx = hw + dy; cy = hh - dx; }
+    else if (rot === 2) { cx = hw - dx; cy = hh - dy; }
+    else if (rot === 3) { cx = hw - dy; cy = hh + dx; }
+  }
+  return [(cx - view.x) / view.s, (cy - view.y) / view.s];
 }
 
 function path(g, pts) {
@@ -86,6 +94,7 @@ function draw() {
   canvases.forEach((c, k) => {
     const g = ctx[k];
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+    if (rot) { g.translate(c.width / 2, c.height / 2); g.rotate((rot * Math.PI) / 2); g.translate(-c.width / 2, -c.height / 2); }
     const im = k === 0 || blink ? imgs.pre : imgs.post;
     if (im) { g.imageSmoothingEnabled = view.s < 2; g.drawImage(im, view.x, view.y, manifest.tile * view.s, manifest.tile * view.s); }
     if (hide) return;
@@ -170,7 +179,11 @@ canvases.forEach((c) => {
   c.addEventListener("pointermove", (e) => {
     if (!pan) return;
     const k = c.width / c.getBoundingClientRect().width;
-    view.x = pan.vx + (e.clientX - pan.x) * k; view.y = pan.vy + (e.clientY - pan.y) * k; draw();
+    let dx = (e.clientX - pan.x) * k, dy = (e.clientY - pan.y) * k;
+    if (rot === 1) [dx, dy] = [dy, -dx];
+    else if (rot === 2) [dx, dy] = [-dx, -dy];
+    else if (rot === 3) [dx, dy] = [-dy, dx];
+    view.x = pan.vx + dx; view.y = pan.vy + dy; draw();
   });
   c.addEventListener("pointerup", () => { pan = null; });
   c.addEventListener("dblclick", (e) => { e.preventDefault(); if (draft.length > 3) draft.pop(); closeDraft(); });
@@ -194,7 +207,8 @@ document.addEventListener("keydown", (e) => {
   else if (k === "Delete" && selected >= 0) { ann.polygons.splice(selected, 1); selected = -1; changed(); }
   else if (k === "b" || k === "B") { if (!blink) { blink = true; $("blink-hint").style.visibility = "visible"; draw(); } }
   else if (k === "h" || k === "H") { hide = !hide; draw(); }
-  else if (k === "0") { resetView(); draw(); }
+  else if (k === "r" || k === "R") { rot = (rot + 1) % 4; draw(); }
+  else if (k === "0") { rot = 0; resetView(); draw(); }
   else if (k === "v" || k === "V") setStatus("done");
   else if (k === "s" || k === "S") setStatus("skip");
   else if (k === "n" || k === "N" || k === "ArrowRight") openTile(idx + 1);
