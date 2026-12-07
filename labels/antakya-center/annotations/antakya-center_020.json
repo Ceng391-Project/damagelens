@@ -1,7 +1,7 @@
 {
   "tile": "antakya-center_020",
   "status": "done",
-  "user": "bora",
+  "user": "bora-toker",
   "polygons": [
     {
       "cls": "intact",
@@ -249,7 +249,7 @@
       ]
     },
     {
-      "cls": "destroyed",
+      "cls": "damaged",
       "points": [
         [
           99.1,
@@ -415,5 +415,5 @@
       ]
     }
   ],
-  "updated": "2026-11-20T02:48:49+00:00"
+  "updated": "2026-12-07T18:11:31+00:00"
 }
