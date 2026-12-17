@@ -76,3 +76,17 @@ def test_model_forward_and_misregister():
     x = torch.rand(2, 6, 32, 32)
     y = misregister(x, 4)
     assert torch.equal(y[:, 3:], x[:, 3:]) and not torch.equal(y[:, :3], x[:, :3])
+
+
+def test_align_compare_recovers_synthetic_misregistration():
+    from damagelens.align.compare import displacement_error, estimate, gradient_ncc, misalign
+    a = scene(3)
+    moved, truth = misalign(a, 8.0, 0.0, np.random.default_rng(0))
+    assert gradient_ncc(a, moved) < gradient_ncc(a, a)
+    for method in ("phase", "phase_hann", "orb"):
+        model, _ = estimate(method, a, moved)
+        assert model is not None and displacement_error(model, truth, a.shape) < 1.0
+    # a rotation cannot be modelled by phase correlation, but ORB's affine model handles it
+    moved, truth = misalign(a, 4.0, 3.0, np.random.default_rng(1))
+    orb, _ = estimate("orb", a, moved)
+    assert orb is not None and displacement_error(orb, truth, a.shape) < 1.0

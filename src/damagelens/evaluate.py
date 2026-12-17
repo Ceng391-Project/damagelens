@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .align import apply_shift, register_phase
+from .align import apply_shift, register_orb, register_phase
 from .baselines import BASELINES
 from .data import load_kate
 from .metrics import binary_scores, best_threshold
@@ -15,7 +15,9 @@ def misregister_pre(pairs, px: float):
     return [apply_shift(p.pre, np.array([px, 0.6 * px])) for p in pairs]
 
 
-def evaluate_model(path, split="test", shifts=(0,), register=False):
+def evaluate_model(path, split="test", shifts=(0,), register=None):
+    # register: None, "phase" or "orb" (True means "phase")
+    register = "phase" if register is True else register
     model, meta = load_model(path)
     thr = meta.get("thr", 0.5)
     data = load_kate(split); gt = np.stack([p.mask for p in data]); post = np.stack([p.post for p in data])
@@ -23,7 +25,8 @@ def evaluate_model(path, split="test", shifts=(0,), register=False):
     for px in shifts:
         pre = misregister_pre(data, px) if px else [p.pre for p in data]
         if register:
-            pre = [register_phase(b, a)[0] for a, b in zip(pre, post, strict=False)]
+            reg = register_orb if register == "orb" else register_phase
+            pre = [reg(b, a)[0] for a, b in zip(pre, post, strict=False)]
         out[px] = {k: float(v) for k, v in binary_scores(predict(model, np.stack(pre), post) > thr, gt).items()}
     return out
 
@@ -47,7 +50,7 @@ def main(argv=None):
     ap.add_argument("--model", type=Path)
     ap.add_argument("--baselines", nargs="*", default=None, help=f"subset of {list(BASELINES)}; empty = all")
     ap.add_argument("--shifts", type=float, nargs="*", default=[0])
-    ap.add_argument("--register", action="store_true", help="phase-correlation registration before inference")
+    ap.add_argument("--register", nargs="?", const="phase", choices=["phase", "orb"], help="register pre onto post before inference (default: phase)")
     a = ap.parse_args(argv)
     res = {}
     if a.model:
