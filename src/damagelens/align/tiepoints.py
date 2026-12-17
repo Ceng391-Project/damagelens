@@ -7,7 +7,7 @@ point clicked in the pre tile onto the same point clicked in the post tile.
 
 Click a ground point in the PRE tile: both panels zoom in around it (the POST panel already shifted by the offset of
 the points marked so far, shown as a cyan circle). Click again in PRE to refine, then click the same point in POST.
-Mark 4-8 points spread over the tile. Keys: f = full view, u = undo, n = next tile, p = previous tile,
+Mark 4-8 points spread over the tile. Keys: f = full view, u = undo, d = delete the point under the mouse, n = next tile, p = previous tile,
 s = mark the tile unusable, q = save and quit. While a toolbar tool (magnifier, pan) is active, clicks add no points.
 """
 import argparse
@@ -92,7 +92,7 @@ def mark(area: str, tiles=None):
                 ax_post.plot(*np.add(state["pending"], offset()), "o", mfc="none", c="cyan", ms=28, mew=1.5)
         rec = state["rec"]
         fig.suptitle(f"{area}  tile {state['i'] + 1}/{len(chosen)}  {rec['tile']}  status: {rec['status']}  points: {len(rec['points'])}"
-                     "\nclick PRE (zooms in), click again to refine, then the same point in POST  |  f full view  u undo  n next  p prev  s unusable  q quit")
+                     "\nclick PRE (zooms in), click again to refine, then the same point in POST  |  f full view  u undo  d delete point under mouse  n next  p prev  s unusable  q quit")
         fig.canvas.draw_idle()
 
     def on_click(e):
@@ -118,6 +118,11 @@ def mark(area: str, tiles=None):
             elif rec["points"]:
                 rec["points"].pop(); save()
             redraw()
+        elif e.key == "d" and e.inaxes in (ax_pre, ax_post) and rec["points"]:
+            side = "pre" if e.inaxes is ax_pre else "post"
+            dist = [np.hypot(p[side][0] - e.xdata, p[side][1] - e.ydata) for p in rec["points"]]
+            if min(dist) < 15:
+                rec["points"].pop(int(np.argmin(dist))); save(); redraw()
         elif e.key in ("n", "p"):
             if len(rec["points"]) >= 4 and rec["status"] != "unusable":
                 rec["status"] = "done"

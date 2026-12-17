@@ -183,11 +183,12 @@ def run_tiepoints(names, min_points=4):
             p0 = np.array([p["pre"] for p in rec["points"]]); p1 = np.array([p["post"] for p in rec["points"]])
             # best possible single translation (median of the clicked offsets): the floor for any translation-only method
             best = AffineTransform(translation=np.median(p1 - p0, axis=0))
-            row = dict(area=name, tile=rec["tile"], n_points=len(p0), none=float(residual(None, p0, p1).mean()),
-                       best_translation=float(residual(best, p0, p1).mean()))
+            # median over the points of a tile, so one badly placed click does not dominate
+            row = dict(area=name, tile=rec["tile"], n_points=len(p0), none=float(np.median(residual(None, p0, p1))),
+                       best_translation=float(np.median(residual(best, p0, p1))))
             for meth in METHODS:
                 model, _ = estimate(meth, b, a)
-                row[meth] = None if model is None else float(residual(model, p0, p1).mean())
+                row[meth] = None if model is None else float(np.median(residual(model, p0, p1)))
             rows.append(row)
     summary = {}
     for key in ("none", "best_translation") + METHODS:
@@ -225,7 +226,7 @@ def markdown(kate=None, maxar=None, ties=None) -> str:
         out.append("")
     if ties:
         out += [f"### Hand-marked tie points: {ties['n_points']} points on {ties['n_tiles']} raw Maxar tiles", "",
-                "Residual = mean distance (px) between the aligned pre point and the clicked post point.", "",
+                "Residual = median over a tile's points of the distance (px) between the aligned pre point and the clicked post point.", "",
                 "| alignment | failed | median residual (px) | tiles within 2 px |", "|---|---|---|---|"]
         for key, x in ties["summary"].items():
             if x["median_px"] is None and x["failed"] is None:
