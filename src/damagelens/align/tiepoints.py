@@ -5,9 +5,10 @@ point clicked in the pre tile onto the same point clicked in the post tile.
 
     uv run damagelens-tiepoints --area antakya-center
 
-Click a point in the PRE tile, then the same ground point in the POST tile; repeat 6-10 times per tile.
-Keys: u = undo, n = next tile, p = previous tile, s = mark the tile unusable, q = save and quit.
-Use the toolbar magnifier to zoom; while a toolbar tool is active, clicks do not add points.
+Click a ground point in the PRE tile: both panels zoom in around it (the POST panel already shifted by the offset of
+the points marked so far, shown as a cyan circle). Click again in PRE to refine, then click the same point in POST.
+Mark 4-8 points spread over the tile. Keys: f = full view, u = undo, n = next tile, p = previous tile,
+s = mark the tile unusable, q = save and quit. While a toolbar tool (magnifier, pan) is active, clicks add no points.
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ from .. import REPO_ROOT
 
 # 5 inner tiles per 8 x 8 area, spread over the scene (edge tiles are avoided because mosaics can have gaps there)
 DEFAULT_TILES = (10, 19, 28, 37, 45)
+ZOOM = 64  # half-width (px) of the zoomed view
 
 
 def tiepoint_dir(area: str, labels=REPO_ROOT / "labels") -> Path:
@@ -57,6 +59,18 @@ def mark(area: str, tiles=None):
             rec["status"] = "in progress"
         json.dump(rec, open(out / f"{rec['tile']}.json", "w"), indent=1)
 
+    def offset():
+        # median offset of the pairs marked so far on this tile; only the user's own clicks, never an estimator's output
+        pts = state["rec"]["points"]
+        return np.median([np.subtract(p["post"], p["pre"]) for p in pts], axis=0) if pts else np.zeros(2)
+
+    def zoom(centre_pre=None):
+        for ax, c0 in ((ax_pre, centre_pre), (ax_post, None if centre_pre is None else np.add(centre_pre, offset()))):
+            if c0 is None:
+                ax.set_xlim(-0.5, k - 0.5); ax.set_ylim(k - 0.5, -0.5)
+            else:
+                ax.set_xlim(c0[0] - ZOOM, c0[0] + ZOOM); ax.set_ylim(c0[1] + ZOOM, c0[1] - ZOOM)
+
     def show():
         t = chosen[state["i"]]; r, c = t["row"], t["col"]
         state["rec"] = load_points(area, t["id"]) | dict(pre_date=m["pre_date"], post_date=m["post_date"], row=r, col=c)
@@ -74,26 +88,33 @@ def mark(area: str, tiles=None):
                 ax.plot(x, y, "+", c="yellow", ms=14, mew=2); ax.text(x + 6, y - 6, str(n), c="yellow", fontsize=11, weight="bold")
         if state["pending"]:
             ax_pre.plot(*state["pending"], "x", c="red", ms=14, mew=2)
+            if state["rec"]["points"]:
+                ax_post.plot(*np.add(state["pending"], offset()), "o", mfc="none", c="cyan", ms=28, mew=1.5)
         rec = state["rec"]
         fig.suptitle(f"{area}  tile {state['i'] + 1}/{len(chosen)}  {rec['tile']}  status: {rec['status']}  points: {len(rec['points'])}"
-                     "   |  click PRE, then the same point in POST  |  u undo  n next  p prev  s unusable  q quit")
+                     "\nclick PRE (zooms in), click again to refine, then the same point in POST  |  f full view  u undo  n next  p prev  s unusable  q quit")
         fig.canvas.draw_idle()
 
     def on_click(e):
         if fig.canvas.toolbar.mode or e.inaxes is None or e.button != 1:
             return
         if e.inaxes is ax_pre:
+            first = state["pending"] is None
             state["pending"] = [float(e.xdata), float(e.ydata)]
+            if first:
+                zoom(state["pending"])
         elif e.inaxes is ax_post and state["pending"]:
             state["rec"]["points"].append(dict(pre=state["pending"], post=[float(e.xdata), float(e.ydata)]))
-            state["pending"] = None; save()
+            state["pending"] = None; save(); zoom()
         redraw()
 
     def on_key(e):
         rec = state["rec"]
-        if e.key == "u":
+        if e.key == "f":
+            state["pending"] = None; zoom(); redraw()
+        elif e.key == "u":
             if state["pending"]:
-                state["pending"] = None
+                state["pending"] = None; zoom()
             elif rec["points"]:
                 rec["points"].pop(); save()
             redraw()

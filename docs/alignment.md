@@ -75,7 +75,7 @@ uv run damagelens-tiepoints --area antakya-center          # 5 tiles; repeat for
 uv run damagelens-align-compare --tiepoints kahramanmaras-center antakya-center --out runs/align_compare/tiepoints
 ```
 
-  Choose ground-level points that are visible on both dates: road markings, kerb corners, corners of walls at ground level, manholes. Do not use roof corners or the tops of tall objects, because their position moves with the viewing angle (parallax), not with misregistration. Mark 6–10 points spread over the tile, and press `s` if the tile has no reliable points. The points are saved to `labels/<area>/tiepoints/` (committed). `best_translation` in the output is the lowest residual any translation-only method can reach on that tile.
+  Choose ground-level points that are visible on both dates: road markings, kerb corners, corners of walls at ground level, manholes. Do not use roof corners or the tops of tall objects, because their position moves with the viewing angle (parallax), not with misregistration. Mark 4–8 points spread over the tile (clicking in PRE zooms both panels in), and press `s` if the tile has no reliable points. The points are saved to `labels/<area>/tiepoints/` (committed). `best_translation` in the output is the lowest residual any translation-only method can reach on that tile.
 - **Effect on model F1.** No trained checkpoint is available locally. Once one is, run:
 
 ```bash
