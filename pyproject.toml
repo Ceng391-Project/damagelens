@@ -48,6 +48,7 @@ damagelens-eval = "damagelens.evaluate:main"
 damagelens-summarize = "damagelens.summarize:main"
 damagelens-label = "damagelens.label.cli:main"
 damagelens-align-compare = "damagelens.align.compare:main"
+damagelens-tiepoints = "damagelens.align.tiepoints:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -166,7 +166,38 @@ def run_maxar(names, snow_max=0.5):
     return dict(areas=list(names), rows=rows, summary=summary)
 
 
-def markdown(kate=None, maxar=None) -> str:
+def run_tiepoints(names, min_points=4):
+    # residual misregistration against hand-marked tie points (labels/<area>/tiepoints/*.json, see damagelens.align.tiepoints)
+    from .tiepoints import residual, tiepoint_dir
+    rows = []
+    for name in names:
+        files = sorted(tiepoint_dir(name).glob("*.json"))
+        if not files:
+            continue
+        m, pre, post = raw_area(name); k = m["tile"]
+        for f in files:
+            rec = json.load(open(f))
+            if rec.get("status") == "unusable" or len(rec["points"]) < min_points:
+                continue
+            r, c = rec["row"], rec["col"]; a, b = pre[r:r + k, c:c + k], post[r:r + k, c:c + k]
+            p0 = np.array([p["pre"] for p in rec["points"]]); p1 = np.array([p["post"] for p in rec["points"]])
+            # best possible single translation (median of the clicked offsets): the floor for any translation-only method
+            best = AffineTransform(translation=np.median(p1 - p0, axis=0))
+            row = dict(area=name, tile=rec["tile"], n_points=len(p0), none=float(residual(None, p0, p1).mean()),
+                       best_translation=float(residual(best, p0, p1).mean()))
+            for meth in METHODS:
+                model, _ = estimate(meth, b, a)
+                row[meth] = None if model is None else float(residual(model, p0, p1).mean())
+            rows.append(row)
+    summary = {}
+    for key in ("none", "best_translation") + METHODS:
+        v = [r[key] for r in rows if r[key] is not None]
+        summary[key] = dict(failed=1 - len(v) / len(rows) if rows else None, median_px=float(np.median(v)) if v else None,
+                            within_2px=sum(x <= 2 for x in v) / len(rows) if rows else None)
+    return dict(areas=list(names), n_tiles=len(rows), n_points=sum(r["n_points"] for r in rows), rows=rows, summary=summary)
+
+
+def markdown(kate=None, maxar=None, ties=None) -> str:
     out = []
     if kate:
         out += [f"### KATE-CD {kate['split']} ({kate['n_tiles']} tiles), synthetic misregistration", "",
@@ -191,6 +222,16 @@ def markdown(kate=None, maxar=None) -> str:
         if s["both_ok"]:
             out += ["", f"phase and phase_hann both succeeded on {s['both_ok']} tiles; they agree within 2 px on {s['agree_within_2px']:.0%} "
                     f"(median difference {s['median_agreement_px']:.1f} px); phase_hann gives the higher gradient correlation on {s['hann_better']:.0%}."]
+        out.append("")
+    if ties:
+        out += [f"### Hand-marked tie points: {ties['n_points']} points on {ties['n_tiles']} raw Maxar tiles", "",
+                "Residual = mean distance (px) between the aligned pre point and the clicked post point.", "",
+                "| alignment | failed | median residual (px) | tiles within 2 px |", "|---|---|---|---|"]
+        for key, x in ties["summary"].items():
+            if x["median_px"] is None and x["failed"] is None:
+                continue
+            med = "–" if x["median_px"] is None else f"{x['median_px']:.1f}"
+            out.append(f"| {key} | {x['failed']:.0%} | {med} | {x['within_2px']:.0%} |")
         out.append("")
     return "\n".join(out)
 
@@ -227,6 +268,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Compare phase correlation with ORB + RANSAC registration")
     ap.add_argument("--kate", nargs="?", const="test", default=None, metavar="SPLIT", help="synthetic misregistration on a KATE-CD split")
     ap.add_argument("--maxar", nargs="*", default=None, metavar="AREA", help="raw Maxar labelling areas, e.g. kahramanmaras-center")
+    ap.add_argument("--tiepoints", nargs="*", default=None, metavar="AREA", help="score against hand-marked tie points")
     ap.add_argument("--out", type=Path, default=RUNS_DIR / "align_compare")
     ap.add_argument("--from-json", nargs="*", type=Path, default=None, help="re-use kate.json / maxar.json instead of running")
     ap.add_argument("--figure", type=Path, help="also save the comparison figure here")
@@ -234,16 +276,17 @@ def main(argv=None):
     a.out.mkdir(parents=True, exist_ok=True)
     if a.from_json is not None:
         loaded = {f.stem: json.load(open(f)) for f in a.from_json}
-        kate, maxar = loaded.get("kate"), loaded.get("maxar")
+        kate, maxar, ties = loaded.get("kate"), loaded.get("maxar"), loaded.get("tiepoints")
     else:
         kate = run_kate(a.kate) if a.kate else None
         maxar = run_maxar(a.maxar or ["kahramanmaras-center", "antakya-center"]) if a.maxar is not None else None
+        ties = run_tiepoints(a.tiepoints or ["kahramanmaras-center", "antakya-center"]) if a.tiepoints is not None else None
     if a.figure:
         figure(kate, maxar, a.figure)
-    for name, res in (("kate", kate), ("maxar", maxar)):
+    for name, res in (("kate", kate), ("maxar", maxar), ("tiepoints", ties)):
         if res:
             json.dump(res, open(a.out / f"{name}.json", "w"), indent=1)
-    md = markdown(kate, maxar); (a.out / "summary.md").write_text(md, encoding="utf-8")
+    md = markdown(kate, maxar, ties); (a.out / "summary.md").write_text(md, encoding="utf-8")
     sys.stdout.reconfigure(errors="replace"); print(md)
 
 

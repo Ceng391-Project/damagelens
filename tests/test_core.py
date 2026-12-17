@@ -90,3 +90,12 @@ def test_align_compare_recovers_synthetic_misregistration():
     moved, truth = misalign(a, 4.0, 3.0, np.random.default_rng(1))
     orb, _ = estimate("orb", a, moved)
     assert orb is not None and displacement_error(orb, truth, a.shape) < 1.0
+
+
+def test_tiepoint_residual():
+    from skimage.transform import AffineTransform
+    from damagelens.align.tiepoints import residual
+    pre = np.array([[10.0, 20.0], [100.0, 50.0], [300.0, 400.0]])
+    post = pre + [5.0, -3.0]
+    assert np.allclose(residual(None, pre, post), np.hypot(5, 3))
+    assert np.allclose(residual(AffineTransform(translation=(5, -3)), pre, post), 0)
