@@ -166,7 +166,7 @@ def run_maxar(names, snow_max=0.5):
     return dict(areas=list(names), rows=rows, summary=summary)
 
 
-def run_tiepoints(names, min_points=4):
+def run_tiepoints(names, min_points=3):
     # residual misregistration against hand-marked tie points (labels/<area>/tiepoints/*.json, see damagelens.align.tiepoints)
     from .tiepoints import residual, tiepoint_dir
     rows = []
@@ -189,9 +189,20 @@ def run_tiepoints(names, min_points=4):
             for meth in METHODS:
                 model, _ = estimate(meth, b, a)
                 row[meth] = None if model is None else float(np.median(residual(model, p0, p1)))
-            rows.append(row)
+            rows.append(row | dict(_pts=(p0, p1)))
+    # one constant shift per scene, taken from the clicked offsets of the *other* tiles of that area (leave-one-out)
+    for row in rows:
+        others = [r["_pts"] for r in rows if r["area"] == row["area"] and r is not row]
+        if others:
+            shift = np.median(np.concatenate([q1 - q0 for q0, q1 in others]), axis=0)
+            row["scene_shift"] = float(np.median(residual(AffineTransform(translation=shift), *row["_pts"])))
+        else:
+            row["scene_shift"] = None
+        row["offset_px"] = np.median(row["_pts"][1] - row["_pts"][0], axis=0).tolist()
+    for row in rows:
+        del row["_pts"]
     summary = {}
-    for key in ("none", "best_translation") + METHODS:
+    for key in ("none", "best_translation", "scene_shift") + METHODS:
         v = [r[key] for r in rows if r[key] is not None]
         summary[key] = dict(failed=1 - len(v) / len(rows) if rows else None, median_px=float(np.median(v)) if v else None,
                             within_2px=sum(x <= 2 for x in v) / len(rows) if rows else None)

@@ -56,26 +56,46 @@ There is no ground truth here. We report the failure rate, the estimated shift, 
 
 - **ORB + RANSAC did not register a single raw tile.** The pre images are from July 2022 (Kahramanmaraş) and December 2022 (Antakya), the post images from 8 February 2023, with different off-nadir angles. Too few descriptor matches survive the ratio test to reach the 12 RANSAC inliers required.
 - **The two phase variants disagree on raw tiles.** Both succeeded on 52 tiles, but agree within 2 px on only 12 % of them (median difference 11.8 px). The gradient correlation after alignment is low for every method (< 0.06), so it is a weak proxy.
-- **Raw-scene accuracy is therefore not settled.** The "median 12–16 px misregistration" quoted in the README comes from the unwindowed `phase`, which the KATE-CD experiment shows to be unreliable.
-- **Next step (still open in #5):** mark a few tie points (corners of buildings or roads) by hand on about 10 raw tiles to get a real reference.
+- **The automatic estimates on raw tiles need a real reference.** The "median 12–16 px misregistration" quoted in the README came from the unwindowed `phase`, which the KATE-CD experiment shows to be unreliable. The next section gives that reference.
+
+## Raw Maxar against hand-marked tie points
+
+On 6 raw tiles (3 per area), 28 ground-level points were clicked in both the pre and the post tile with
+`damagelens-tiepoints`. The points are in `labels/<area>/tiepoints/`. Kahramanmaraş tiles 037 and 045 and Antakya tiles 028 and 037 were not marked.
+A method's residual on a tile is the median distance (px, 0.5 m GSD) between the aligned pre point and the clicked post point.
+
+| alignment | failed | median residual over tiles (px) |
+|---|---|---|
+| none (raw pre tile as is) | 0 % | 8.1 |
+| `phase` (current pipeline) | 33 % | 9.3 |
+| `phase_hann` | 33 % | 20.0 |
+| `orb` | 100 % | – |
+| one constant shift per scene, from the tie points of the *other* tiles | 0 % | **5.1** |
+| best translation for this tile (floor, see below) | 0 % | 4.4 |
+
+- **The true offset is small and almost constant.** On every tile the clicked points give 5.4–9.3 px east and −0.9–3.3 px north-south, in both cities. That is about 3–5 m and looks like one georeferencing offset between the two acquisitions, not a different shift per tile.
+- **The floor is about 4 px.** Even the best single translation for a tile leaves 4.4 px (median). This is the limit set by clicking precision on blurry post images, building lean (parallax) and local distortion. No translation-only method can do better here.
+- **Per-tile phase correlation does not help on raw Maxar.** The unwindowed `phase` is slightly worse than no alignment (9.3 vs 8.1 px) and rejects a third of the tiles. On Antakya tile 045 it leaves 19 px where the raw tile was off by only 5 px. The Hann window, which wins on KATE-CD, fails worse here: 26–33 px off on two Kahramanmaraş tiles.
+- **A single per-scene shift from a few tie points comes close to the floor.** It reaches 5.1 vs 4.4 px, evaluated leave-one-tile-out so it is not scored on its own points.
+- **Caveats.** The sample is small: 6 tiles, 28 points, with a clicking uncertainty of a few pixels. The numbers rank the methods; they are not exact accuracies.
 
 ## Recommendation
 
-- On KATE-CD the Hann window is about three times as often correct to within 1 px, so it is the better estimator where the answer can be checked. On raw Maxar it is not yet shown to be better (more rejections, lower gradient correlation), so switch only after the tie-point check above.
-- Do not switch the default of `register_phase` yet. The labelling tool rebuilds tiles from the manifest with the current registration, and Bora's annotations are drawn on those tiles. Changing the default would move the pre images under existing labels. The window is therefore opt-in (`window=True`) until the team decides.
-- ORB + RANSAC in its current form is not usable on cross-season Maxar pairs. Its one advantage, handling rotation, matters little here: the Maxar ARD imagery is orthorectified, so rotation between dates is not expected.
-- `damagelens-eval --register orb` now exists, so the effect on model F1 can be measured once a checkpoint is available. Note that the CPU-only venv makes training slow.
+- **For raw Maxar scenes, do not rely on per-tile automatic registration.** Either use one constant shift per scene, estimated from a handful of tie points, or leave the pair unaligned and rely on the model's shift augmentation. Measured residuals of about 5–8 px are well inside the ±16 px the shift-trained model tolerates.
+- **On KATE-CD the Hann window is about three times as often correct to within 1 px**, so it remains the better estimator for co-registered benchmark pairs.
+- **Do not switch the default of `register_phase` for now.** The labelling tool rebuilds tiles from the manifest with the current registration, and Bora's annotations are drawn on those tiles. Changing the default would move the pre images under existing labels. The window is therefore opt-in (`window=True`) until the team decides.
+- **ORB + RANSAC in its current form is not usable on cross-season Maxar pairs.** Its one advantage, handling rotation, matters little here: the Maxar ARD imagery is orthorectified, so rotation between dates is not expected.
 
 ## Not done yet
 
-- **Residual shift on raw Maxar against a real reference.** Mark tie points, then score every method against them:
+- **More tie points.** More tiles would tighten the numbers above. To add some, run:
 
 ```bash
-uv run damagelens-tiepoints --area antakya-center          # 5 tiles; repeat for kahramanmaras-center
+uv run damagelens-tiepoints --area kahramanmaras-center --tiles 37 45
 uv run damagelens-align-compare --tiepoints kahramanmaras-center antakya-center --out runs/align_compare/tiepoints
 ```
 
-  Choose ground-level points that are visible on both dates: road markings, kerb corners, corners of walls at ground level, manholes. Do not use roof corners or the tops of tall objects, because their position moves with the viewing angle (parallax), not with misregistration. Mark 4–8 points spread over the tile (clicking in PRE zooms both panels in), and press `s` if the tile has no reliable points. The points are saved to `labels/<area>/tiepoints/` (committed). `best_translation` in the output is the lowest residual any translation-only method can reach on that tile.
+  Choose ground-level points visible on both dates: road markings, kerb corners, corners of walls at ground level, manholes. Avoid roof corners, the bases of tall buildings and cars. Roof corners and the bases of tall buildings move or are hidden as the viewing angle changes (parallax); cars move between dates.
 - **Effect on model F1.** No trained checkpoint is available locally. Once one is, run:
 
 ```bash
