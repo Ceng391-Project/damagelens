@@ -86,9 +86,39 @@ A method's residual on a tile is the median distance (px, 0.5 m GSD) between the
 - **Do not switch the default of `register_phase` for now.** The labelling tool rebuilds tiles from the manifest with the current registration, and Bora's annotations are drawn on those tiles. Changing the default would move the pre images under existing labels. The window is therefore opt-in (`window=True`) until the team decides.
 - **ORB + RANSAC in its current form is not usable on cross-season Maxar pairs.** Its one advantage, handling rotation, matters little here: the Maxar ARD imagery is orthorectified, so rotation between dates is not expected.
 
+## Effect on model F1 (KATE-CD test, pixel level)
+
+Two U-Nets were trained on KATE-CD with `damagelens-train`, on a Colab GPU, one run each, seed 0.
+- `kate_base` has no augmentation beyond flips and rotations.
+- `kate_robust` adds `--shift-px 16 --negatives 200`.
+
+The decision threshold of each model was chosen on validation (stored in `model.json`). The test pre images are shifted by (px, 0.6·px) and then registered onto post before inference:
+
+```bash
+uv run damagelens-eval --model runs/kate_base/model.pt --shifts 0 8 16 [--register phase|phase_hann|orb]
+```
+
+| model | registration | F1, no shift | F1, 8 px | F1, 16 px |
+|---|---|---|---|---|
+| `kate_base` | none | 0.578 | 0.468 | 0.397 |
+| `kate_base` | `phase` | 0.579 | 0.553 | 0.538 |
+| `kate_base` | `phase_hann` | **0.583** | **0.567** | **0.568** |
+| `kate_base` | `orb` | 0.538 | 0.548 | 0.510 |
+| `kate_robust` | none | 0.541 | 0.538 | 0.517 |
+| `kate_robust` | `phase` | 0.548 | **0.568** | 0.540 |
+| `kate_robust` | `phase_hann` | **0.560** | 0.566 | **0.547** |
+| `kate_robust` | `orb` | 0.541 | 0.548 | 0.529 |
+
+- **Without registration, misregistration is costly for a model trained without shifts.** `kate_base` drops from 0.578 to 0.397 at 16 px.
+- **Registration largely recovers it on KATE-CD.** Phase correlation brings it back to 0.538, and with the Hann window to 0.568, i.e. no loss at all. This matches the synthetic result above.
+- **ORB + RANSAC lowers F1 even without any added shift** (0.578 → 0.538). Where it does find a transform, that transform is sometimes wrong, and a wrong warp costs more than not aligning.
+- **The shift-augmented model hardly needs registration.** `kate_robust` stays at 0.52–0.54 unaligned up to 16 px, and registration adds at most ≈ 0.03.
+- **On raw Maxar, rely on the shift augmentation rather than per-tile registration.** There the tie points show that per-tile registration does not reduce the offset.
+- **Caveats.** Each number is one training run on a 38-tile test set, so differences of about 0.01–0.02 are within run-to-run noise (#11). Our `kate_base` reaches 0.578 and `kate_robust` 0.541; the progress report had 0.55 and 0.58 from other runs.
+
 ## Not done yet
 
-- **More tie points.** More tiles would tighten the numbers above. To add some, run:
+- **More tie points** would tighten the raw-Maxar numbers. To add some, run:
 
 ```bash
 uv run damagelens-tiepoints --area kahramanmaras-center --tiles 37 45
@@ -96,9 +126,3 @@ uv run damagelens-align-compare --tiepoints kahramanmaras-center antakya-center 
 ```
 
   Choose ground-level points visible on both dates: road markings, kerb corners, corners of walls at ground level, manholes. Avoid roof corners, the bases of tall buildings and cars. Roof corners and the bases of tall buildings move or are hidden as the viewing angle changes (parallax); cars move between dates.
-- **Effect on model F1.** No trained checkpoint is available locally. Once one is, run:
-
-```bash
-uv run damagelens-eval --model <model.pt> --shifts 0 8 16 --register phase
-uv run damagelens-eval --model <model.pt> --shifts 0 8 16 --register orb
-```

@@ -16,7 +16,7 @@ def misregister_pre(pairs, px: float):
 
 
 def evaluate_model(path, split="test", shifts=(0,), register=None):
-    # register: None, "phase" or "orb" (True means "phase")
+    # register: None, "phase", "phase_hann" or "orb" (True means "phase")
     register = "phase" if register is True else register
     model, meta = load_model(path)
     thr = meta.get("thr", 0.5)
@@ -25,7 +25,8 @@ def evaluate_model(path, split="test", shifts=(0,), register=None):
     for px in shifts:
         pre = misregister_pre(data, px) if px else [p.pre for p in data]
         if register:
-            reg = register_orb if register == "orb" else register_phase
+            reg = {"orb": register_orb, "phase": register_phase,
+                   "phase_hann": lambda ref, mov: register_phase(ref, mov, window=True)}[register]
             pre = [reg(b, a)[0] for a, b in zip(pre, post, strict=False)]
         out[px] = {k: float(v) for k, v in binary_scores(predict(model, np.stack(pre), post) > thr, gt).items()}
     return out
@@ -50,7 +51,7 @@ def main(argv=None):
     ap.add_argument("--model", type=Path)
     ap.add_argument("--baselines", nargs="*", default=None, help=f"subset of {list(BASELINES)}; empty = all")
     ap.add_argument("--shifts", type=float, nargs="*", default=[0])
-    ap.add_argument("--register", nargs="?", const="phase", choices=["phase", "orb"], help="register pre onto post before inference (default: phase)")
+    ap.add_argument("--register", nargs="?", const="phase", choices=["phase", "phase_hann", "orb"], help="register pre onto post before inference (default: phase)")
     a = ap.parse_args(argv)
     res = {}
     if a.model:
