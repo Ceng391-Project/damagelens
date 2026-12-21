@@ -2,11 +2,11 @@ import numpy as np
 import torch
 
 from damagelens.align import apply_shift, estimate_shift, register_orb, register_phase
-from damagelens.augment import colour_jitter, misregister, random_shadow
+from damagelens.augment import colour_jitter, misregister, photometric, random_shadow
 from damagelens.baselines import BASELINES, dnbr
 from damagelens.data import tiles
 from damagelens.metrics import binary_scores, building_confusion, xview2_scores
-from damagelens.models import build_unet, predict
+from damagelens.models import build_unet, normalize, predict
 from damagelens.summarize import grid_summary
 
 
@@ -115,3 +115,11 @@ def test_colour_jitter_and_shadow():
     # p=0 must leave input unchanged
     assert torch.equal(colour_jitter(x, p=0.0), x)
     assert torch.equal(random_shadow(x, p=0.0), x)
+
+
+def test_photometric_matches_training_layout():
+    x = torch.randint(0, 256, (2, 32, 32, 6), dtype=torch.uint8)
+    out = photometric(x, colour=True, shadow=True)
+    assert out.shape == (2, 6, 32, 32) and out.dtype == torch.float32
+    assert 0.0 <= out.min() and out.max() <= 255.0
+    assert normalize(out).shape == (2, 6, 32, 32)

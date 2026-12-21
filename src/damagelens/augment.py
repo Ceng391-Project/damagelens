@@ -61,3 +61,13 @@ def random_shadow(x: torch.Tensor, p: float = 0.5, min_scale: float = 0.4, max_s
         sub = out[mask, s:s + 3]
         out[mask, s:s + 3] = (sub * (1.0 - shadow_mask * (1.0 - alpha))).clamp(0.0, 1.0)
     return out
+
+
+def photometric(x: torch.Tensor, colour: bool = False, shadow: bool = False) -> torch.Tensor:
+    """Apply colour/shadow augmentation to an NHWC uint8 batch; returns NCHW float on the 0-255 scale."""
+    x = x.permute(0, 3, 1, 2).float() / 255
+    if colour:
+        x = colour_jitter(x)
+    if shadow:
+        x = random_shadow(x)
+    return x * 255

@@ -8,7 +8,7 @@ import torch
 import torch.nn.functional as F
 
 from . import RUNS_DIR
-from .augment import colour_jitter, flip_rotate, misregister, random_shadow
+from .augment import flip_rotate, misregister, photometric
 from .data import load_kate
 from .metrics import best_threshold, binary_scores
 from .models import build_unet, normalize, predict, save_model
@@ -51,10 +51,8 @@ def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=
         for i in range(0, len(perm), batch):
             idx = perm[i:i + batch]
             x, y = xtr[idx].to(dev), ytr[idx].to(dev).float()
-            if colour_aug:
-                x = colour_jitter(x)
-            if shadow_aug:
-                x = random_shadow(x)
+            if colour_aug or shadow_aug:
+                x = photometric(x, colour_aug, shadow_aug)
             x = normalize(x)
             x, y = flip_rotate(x, y); x = misregister(x, shift_px)
             out = model(x)
