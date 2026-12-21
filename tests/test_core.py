@@ -2,7 +2,7 @@ import numpy as np
 import torch
 
 from damagelens.align import apply_shift, estimate_shift, register_orb, register_phase
-from damagelens.augment import misregister
+from damagelens.augment import colour_jitter, misregister, random_shadow
 from damagelens.baselines import BASELINES, dnbr
 from damagelens.data import tiles
 from damagelens.metrics import binary_scores, building_confusion, xview2_scores
@@ -99,3 +99,19 @@ def test_tiepoint_residual():
     post = pre + [5.0, -3.0]
     assert np.allclose(residual(None, pre, post), np.hypot(5, 3))
     assert np.allclose(residual(AffineTransform(translation=(5, -3)), pre, post), 0)
+
+
+def test_colour_jitter_and_shadow():
+    torch.manual_seed(0)
+    x = torch.rand(4, 6, 32, 32)
+    c = colour_jitter(x, p=1.0)
+    s = random_shadow(x, p=1.0)
+    assert c.shape == x.shape and s.shape == x.shape
+    assert torch.isfinite(c).all() and torch.isfinite(s).all()
+    assert 0.0 <= c.min() and c.max() <= 1.0
+    assert 0.0 <= s.min() and s.max() <= 1.0
+    assert (s <= x).all()  # shadow only darkens raw [0, 1] pixels
+    assert not torch.equal(c, x) and not torch.equal(s, x)
+    # p=0 must leave input unchanged
+    assert torch.equal(colour_jitter(x, p=0.0), x)
+    assert torch.equal(random_shadow(x, p=0.0), x)
