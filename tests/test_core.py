@@ -101,6 +101,20 @@ def test_tiepoint_residual():
     assert np.allclose(residual(AffineTransform(translation=(5, -3)), pre, post), 0)
 
 
+def test_aggregate_scores_multiseed():
+    from damagelens.evaluate import aggregate_scores
+    runs = [
+        {"f1": 0.50, "iou": 0.30},
+        {"f1": 0.60, "iou": 0.40},
+        {"f1": 0.70, "iou": 0.50},
+    ]
+    s = aggregate_scores(runs)
+    assert np.isclose(s["f1"]["mean"], 0.60)
+    assert np.isclose(s["f1"]["std"], np.std([0.50, 0.60, 0.70], ddof=0))
+    assert s["f1"]["min"] == 0.50 and s["f1"]["max"] == 0.70 and s["f1"]["n"] == 3
+    assert aggregate_scores([]) == {}
+
+
 def test_colour_jitter_and_shadow():
     torch.manual_seed(0)
     x = torch.rand(4, 6, 32, 32)
