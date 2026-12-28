@@ -71,3 +71,32 @@ def test_validate_area(tmp_path):
     errs = " | ".join(validate_area(area))
     for needle in ("need a user name", "unknown class", "degenerate", "leaves the 64px tile", "toy_999.json: tile id not in manifest"):
         assert needle in errs, needle
+
+
+def test_split_labeled_and_building_scores():
+    from damagelens.data.pairs import Pair
+    from damagelens.label.dataset import split_labeled
+    from damagelens.metrics import binary_building_scores
+
+    dummy = np.zeros((16, 16, 3), np.uint8)
+    mask = np.zeros((16, 16), np.uint8)
+    pairs = [Pair(dummy, dummy, mask, dict(tile=f"t_{i:02d}")) for i in range(10)]
+    tr1, te1 = split_labeled(pairs, train_frac=0.7, seed=0)
+    tr2, te2 = split_labeled(pairs, train_frac=0.7, seed=0)
+    assert len(tr1) == 7 and len(te1) == 3
+    tr_ids = {p.meta["tile"] for p in tr1}
+    te_ids = {p.meta["tile"] for p in te1}
+    assert tr_ids.isdisjoint(te_ids)
+    assert [p.meta["tile"] for p in tr1] == [p.meta["tile"] for p in tr2]
+    assert [p.meta["tile"] for p in te1] == [p.meta["tile"] for p in te2]
+
+    pred = np.zeros((32, 32), bool)
+    pred[0:10, 0:10] = True  # covers damaged poly 1
+    polys = [
+        dict(cls="damaged", points=[[0, 0], [10, 0], [10, 10], [0, 10]]),   # TP
+        dict(cls="destroyed", points=[[20, 20], [30, 20], [30, 30], [20, 30]]),  # FN
+        dict(cls="intact", points=[[12, 0], [18, 0], [18, 8], [12, 8]]),   # TN
+    ]
+    s = binary_building_scores(pred, polys, size=32)
+    assert (s["tp"], s["fp"], s["fn"], s["tn"]) == (1, 0, 1, 1)
+    assert np.isclose(s["f1"], 2 / 3)
