@@ -31,7 +31,6 @@ aside h3 { font-size: 12px; color: var(--muted); text-transform: uppercase; lett
 aside h3:not(:first-child) { margin-top: 16px; }
 #classes { display: grid; gap: 6px; }
 .cls { text-align: left; border-left: 4px solid; }
-.cls.damaged { border-left-color: var(--damaged); } .cls.destroyed { border-left-color: var(--destroyed); } .cls.intact { border-left-color: var(--intact); }
 .cls.on { background: #2a3238; border-color: var(--fg); }
 .row { display: flex; gap: 6px; }
 .muted { color: var(--muted); font-size: 12.5px; }

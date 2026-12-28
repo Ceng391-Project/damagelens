@@ -14,3 +14,4 @@ outputs/
 .pytest_cache/
 labels/*/tiles/
 labels/*/labels.geojson
+reference/*/tiles/

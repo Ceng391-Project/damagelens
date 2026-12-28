@@ -1,0 +1,58 @@
+{
+ "created": "2026-12-28T15:18:54+00:00",
+ "model": "runs/kate_robust/model.pt",
+ "thr": 0.9,
+ "params": {
+  "bright": 150,
+  "grey": 20,
+  "smooth": 0.08,
+  "min_area": 1600,
+  "grow": 0
+ },
+ "kate": {
+  "validation": {
+   "dataset": "KATE-CD",
+   "level": "pixel",
+   "tiles": 44,
+   "unmasked": {
+    "precision": 0.5301435294737058,
+    "recall": 0.4904439122728687,
+    "f1": 0.5095215873247909,
+    "iou": 0.34185103453478943
+   },
+   "masked": {
+    "precision": 0.5301450801450801,
+    "recall": 0.490526207533025,
+    "f1": 0.509566711134665,
+    "iou": 0.3418916599229996
+   },
+   "masked_frac": 0.017325661399147707,
+   "damage_masked_frac": 0.00016776934421128113,
+   "predicted_damage_masked_frac": 2.924994369385839e-06
+  }
+ },
+ "raw_maxar": [
+  {
+   "scene": "kahramanmaras-center",
+   "level": "pixel",
+   "gsd": 0.5,
+   "masked_frac": 0.015325188636779785,
+   "damage_area_m2_unmasked": 2966.0,
+   "damage_area_m2_masked": 2966.0,
+   "damage_hidden_by_mask_frac": 0.0,
+   "damaged_frac_unmasked": 0.0007071495056152344,
+   "damaged_frac_of_valid": 0.000718155372164167
+  },
+  {
+   "scene": "antakya-center",
+   "level": "pixel",
+   "gsd": 0.5,
+   "masked_frac": 0.0014747977256774902,
+   "damage_area_m2_unmasked": 600.75,
+   "damage_area_m2_masked": 600.75,
+   "damage_hidden_by_mask_frac": 0.0,
+   "damaged_frac_unmasked": 0.00014322996139526367,
+   "damaged_frac_of_valid": 0.00014344150860592345
+  }
+ ]
+}

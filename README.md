@@ -31,8 +31,11 @@ Feasibility is done: every step of the assignment was run end to end on open dat
 | CVA / 1−SSIM / PCA-kmeans / CVA+Otsu | 0.083–0.094 | 0.043–0.050 |
 | U-Net 5-class trained on xBD, applied to Türkiye directly (resolution matched) | 0.139 | 0.075 |
 | U-Net, xBD pretraining + KATE-CD fine-tuning | 0.500 | 0.333 |
-| U-Net, KATE-CD only | 0.552 | 0.382 |
-| **U-Net, KATE-CD + ±16 px shift + 200 undamaged negatives** (`--shift-px 16 --negatives 200`) | **0.579** | **0.407** |
+| U-Net, KATE-CD only (one run) | 0.552 | 0.382 |
+| U-Net, KATE-CD only (mean ± sample std, seeds 0–2) | 0.540 ± 0.010 | 0.370 ± 0.009 |
+| U-Net, KATE-CD + ±16 px shift + 200 undamaged negatives (`--shift-px 16 --negatives 200`, one run) | 0.579 | 0.407 |
+
+The last row is not a confirmed gain: a second run of the same two settings gave 0.578 without and 0.541 with shift + negatives ([docs/alignment.md](docs/alignment.md)). The clear benefit of shift augmentation is robustness, below.
 
 Robustness to misregistration (pre image shifted synthetically, no registration):
 
@@ -78,6 +81,7 @@ uv run damagelens-train --name kate_robust --shift-px 16 --negatives 200  # shif
 uv run damagelens-train --name kate_siam --arch siamese                   # shared-weight encoder, per-level fusion (--fusion concat|diff)
 uv run damagelens-eval  --model runs/kate_base/model.pt --shifts 0 8 16 32 --register
 uv run damagelens-eval  --model runs/kate_siam/model.pt --area antakya-center  # hand-labelled raw Maxar tiles, adds threshold-free AP
+uv run damagelens-eval  --models runs/kate_s0/model.pt runs/kate_s1/model.pt runs/kate_s2/model.pt  # mean and std over seeds
 uv run damagelens-eval  --baselines                                      # image difference, CVA, 1−SSIM, PCA-kmeans
 uv run app/demo.py --model runs/kate_base/model.pt                       # raw Maxar → alignment → model → damage map
 ```
@@ -119,10 +123,12 @@ src/damagelens/            the system
   augment.py               flips/rotations, random pre-image shift
   train.py, evaluate.py    CLIs: damagelens-train, damagelens-eval
   summarize.py             align + predict tile by tile, per-cell damage summary
+  mask/                    snow/cloud mask for the post image, its reference set and calibration
   metrics.py               pixel F1/IoU, xView2 score, building-level confusion matrix
   label/                   hand labeling: tile preparation, local web UI, labels → masks/GeoJSON
 app/demo.py                end-to-end demo on a raw Maxar scene
 labels/<area>/             label manifest and polygons (in git), tiles (not in git)
+reference/snowcloud/       snow/cloud reference tiles: manifest and polygons (in git), tiles (not in git)
 tests/                     fast unit tests
 experiments/feasibility/   feasibility scripts (01–05), the numbers above come from these
 experiments/multi-hazard/  xBD 5-class model, non-earthquake hazard tests, report builders
@@ -136,7 +142,7 @@ download_data.sh           data download
 - **Success on the labelled test does not carry over to raw scenes.** Models with F1 0.55–0.58 on KATE-CD flag only 0.6 % of pixels as damaged in heavily damaged Kahramanmaraş centre on raw Maxar imagery (0.09 % for the shift + negatives model), and less than 1 % even at threshold 0.3. The problem is neither the threshold nor alignment but a domain gap (scene selection, season, processing). This is the core problem of the project; the fix is fine-tuning on some labelled raw Maxar data (#2, #3).
 - **Every KATE-CD tile contains damage.** The model never saw an undamaged scene and the false-alarm rate cannot be measured. Undamaged negatives must be added to training.
 - **KATE-CD has no coordinates,** so the spatial summary needs georeferenced ground truth to be validated. We found no other open building-level set for Türkiye: the HOT OSM export was empty and Copernicus EMS EMSR648 requires a login.
-- **Season, viewing angle, snow and cloud:** many pre images are summer 2022, the post images February 2023. Snow and cloud produce false damage in both models. Prefer December 2022 / January 2023 pre images where available (e.g. Antakya).
+- **Season, viewing angle, snow and cloud:** many pre images are summer 2022, the post images February 2023. Snow and cloud produce false damage in both models. Prefer December 2022 / January 2023 pre images where available (e.g. Antakya). `--snow-mask` leaves snow/cloud pixels out. It finds cloud well (holdout F1 0.85, pixel level, 4 tiles) but does not change the damage score of `kate_robust` (KATE-CD validation F1 0.51 with and without it) and hides none of its predicted damage in the two raw Maxar scenes: there the domain gap, not snow or cloud, is the bottleneck ([docs/snow-cloud-mask.md](docs/snow-cloud-mask.md)).
 - **Alignment:** a 16 px shift drops F1 from 0.55 to 0.36. Phase correlation brings it back to 0.49; tall buildings have parallax, so a single shift is not enough.
 - **Learning from other disasters does not transfer:** xBD applied to Türkiye directly gets F1 0.11–0.14, and xBD pretraining did not help fine-tuning either.
 - **Splits must be deterministic.** The first xBD run used a tier3 split that changed with Python's per-process hash seed, so evaluation overlapped with training (xView2 0.62 instead of 0.60). Fixed in #21; never iterate a `set` when assigning splits.
