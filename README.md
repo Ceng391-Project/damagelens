@@ -15,7 +15,7 @@ Feasibility is done: every step of the assignment was run end to end on open dat
 | Assignment step | In code | Current result |
 |---|---|---|
 | Pre/post imagery | `damagelens.data` (`kate`, `xbd`, `maxar`) | KATE-CD (Maxar + Pleiades, 0.3–0.5 m), xBD, raw Maxar Open Data, NAIP aircraft imagery |
-| Align image pairs | `damagelens.align` (phase correlation, ORB + RANSAC) | Raw Maxar pairs are misregistered by a median 12–16 px (~6–8 m) |
+| Align image pairs | `damagelens.align` (phase correlation, ORB + RANSAC) | Hand-marked tie points: raw Maxar pairs are offset by ~5–9 px (~3–5 m), almost constant per scene; per-tile phase correlation and ORB do not reduce it ([docs/alignment.md](docs/alignment.md)) |
 | Find changed regions, segment damage | `damagelens.models`, `damagelens.train` | KATE-CD test F1 **0.55**; xBD 5-class xView2 score **0.60** |
 | Spatial summary | `damagelens.summarize`, `app/demo.py` | Kahramanmaraş centre, 1.5 km², 48 m cell heat map |
 | Baselines vs learned model | `damagelens.baselines`, `damagelens.evaluate` | 5 classical methods F1 0.08–0.09, U-Net 0.55 |

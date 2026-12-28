@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .align import apply_shift, register_phase
+from .align import apply_shift, register_orb, register_phase
 from .baselines import BASELINES
 from .data import load_kate
 from .mask import MaskParams, unusable
@@ -16,8 +16,10 @@ def misregister_pre(pairs, px: float):
     return [apply_shift(p.pre, np.array([px, 0.6 * px])) for p in pairs]
 
 
-def evaluate_model(path, split="test", shifts=(0,), register=False, mask: MaskParams | None = None):
+def evaluate_model(path, split="test", shifts=(0,), register=None, mask: MaskParams | None = None):
+    # register: None, "phase", "phase_hann" or "orb" (True means "phase")
     # with mask, snow/cloud pixels of the post image are left out of the scores instead of counting as "no damage"
+    register = "phase" if register is True else register
     model, meta = load_model(path)
     thr = meta.get("thr", 0.5)
     data = load_kate(split); gt = np.stack([p.mask for p in data]); post = np.stack([p.post for p in data])
@@ -26,7 +28,9 @@ def evaluate_model(path, split="test", shifts=(0,), register=False, mask: MaskPa
     for px in shifts:
         pre = misregister_pre(data, px) if px else [p.pre for p in data]
         if register:
-            pre = [register_phase(b, a)[0] for a, b in zip(pre, post, strict=False)]
+            reg = {"orb": register_orb, "phase": register_phase,
+                   "phase_hann": lambda ref, mov: register_phase(ref, mov, window=True)}[register]
+            pre = [reg(b, a)[0] for a, b in zip(pre, post, strict=False)]
         out[px] = {k: float(v) for k, v in binary_scores(predict(model, np.stack(pre), post) > thr, gt, valid).items()}
         if valid is not None:
             out[px] |= dict(masked_frac=float(1 - valid.mean()), damage_masked_frac=float((~valid & (gt > 0)).sum() / max((gt > 0).sum(), 1)))
@@ -52,7 +56,7 @@ def main(argv=None):
     ap.add_argument("--model", type=Path)
     ap.add_argument("--baselines", nargs="*", default=None, help=f"subset of {list(BASELINES)}; empty = all")
     ap.add_argument("--shifts", type=float, nargs="*", default=[0])
-    ap.add_argument("--register", action="store_true", help="phase-correlation registration before inference")
+    ap.add_argument("--register", nargs="?", const="phase", choices=["phase", "phase_hann", "orb"], help="register pre onto post before inference (default: phase)")
     ap.add_argument("--snow-mask", type=Path, help="calibration JSON from damagelens-mask calibrate; leaves snow/cloud pixels out of the model scores")
     a = ap.parse_args(argv)
     res = {}

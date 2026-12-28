@@ -2,11 +2,11 @@ import numpy as np
 import torch
 
 from damagelens.align import apply_shift, estimate_shift, register_orb, register_phase
-from damagelens.augment import misregister
+from damagelens.augment import colour_jitter, misregister, photometric, random_shadow
 from damagelens.baselines import BASELINES, dnbr
 from damagelens.data import tiles
 from damagelens.metrics import binary_scores, building_confusion, xview2_scores
-from damagelens.models import build_unet, predict
+from damagelens.models import build_unet, normalize, predict
 from damagelens.summarize import grid_summary
 
 
@@ -76,3 +76,50 @@ def test_model_forward_and_misregister():
     x = torch.rand(2, 6, 32, 32)
     y = misregister(x, 4)
     assert torch.equal(y[:, 3:], x[:, 3:]) and not torch.equal(y[:, :3], x[:, :3])
+
+
+def test_align_compare_recovers_synthetic_misregistration():
+    from damagelens.align.compare import displacement_error, estimate, gradient_ncc, misalign
+    a = scene(3)
+    moved, truth = misalign(a, 8.0, 0.0, np.random.default_rng(0))
+    assert gradient_ncc(a, moved) < gradient_ncc(a, a)
+    for method in ("phase", "phase_hann", "orb"):
+        model, _ = estimate(method, a, moved)
+        assert model is not None and displacement_error(model, truth, a.shape) < 1.0
+    # a rotation cannot be modelled by phase correlation, but ORB's affine model handles it
+    moved, truth = misalign(a, 4.0, 3.0, np.random.default_rng(1))
+    orb, _ = estimate("orb", a, moved)
+    assert orb is not None and displacement_error(orb, truth, a.shape) < 1.0
+
+
+def test_tiepoint_residual():
+    from skimage.transform import AffineTransform
+    from damagelens.align.tiepoints import residual
+    pre = np.array([[10.0, 20.0], [100.0, 50.0], [300.0, 400.0]])
+    post = pre + [5.0, -3.0]
+    assert np.allclose(residual(None, pre, post), np.hypot(5, 3))
+    assert np.allclose(residual(AffineTransform(translation=(5, -3)), pre, post), 0)
+
+
+def test_colour_jitter_and_shadow():
+    torch.manual_seed(0)
+    x = torch.rand(4, 6, 32, 32)
+    c = colour_jitter(x, p=1.0)
+    s = random_shadow(x, p=1.0)
+    assert c.shape == x.shape and s.shape == x.shape
+    assert torch.isfinite(c).all() and torch.isfinite(s).all()
+    assert 0.0 <= c.min() and c.max() <= 1.0
+    assert 0.0 <= s.min() and s.max() <= 1.0
+    assert (s <= x).all()  # shadow only darkens raw [0, 1] pixels
+    assert not torch.equal(c, x) and not torch.equal(s, x)
+    # p=0 must leave input unchanged
+    assert torch.equal(colour_jitter(x, p=0.0), x)
+    assert torch.equal(random_shadow(x, p=0.0), x)
+
+
+def test_photometric_matches_training_layout():
+    x = torch.randint(0, 256, (2, 32, 32, 6), dtype=torch.uint8)
+    out = photometric(x, colour=True, shadow=True)
+    assert out.shape == (2, 6, 32, 32) and out.dtype == torch.float32
+    assert 0.0 <= out.min() and out.max() <= 255.0
+    assert normalize(out).shape == (2, 6, 32, 32)
