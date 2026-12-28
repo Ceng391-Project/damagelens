@@ -48,6 +48,7 @@ damagelens-eval = "damagelens.evaluate:main"
 damagelens-summarize = "damagelens.summarize:main"
 damagelens-label = "damagelens.label.cli:main"
 damagelens-mask = "damagelens.mask.cli:main"
+damagelens-district = "damagelens.district.cli:main"
 damagelens-align-compare = "damagelens.align.compare:main"
 damagelens-tiepoints = "damagelens.align.tiepoints:main"
 
@@ -56,6 +57,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "damagelens.label" = ["static/*"]
+"damagelens.district" = ["static/*"]
 
 [tool.ruff]
 line-length = 160
