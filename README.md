@@ -75,7 +75,9 @@ Other sets: `./download_data.sh xbd` (~24 GB), `flood`, `landslide`, `valencia`,
 ```bash
 uv run damagelens-train --name kate_base                                 # 6-channel U-Net on KATE-CD (~25 min on an M4)
 uv run damagelens-train --name kate_robust --shift-px 16 --negatives 200  # shift augmentation + undamaged negatives
+uv run damagelens-train --name kate_siam --arch siamese                   # shared-weight encoder, per-level fusion (--fusion concat|diff)
 uv run damagelens-eval  --model runs/kate_base/model.pt --shifts 0 8 16 32 --register
+uv run damagelens-eval  --model runs/kate_siam/model.pt --area antakya-center  # hand-labelled raw Maxar tiles, adds threshold-free AP
 uv run damagelens-eval  --baselines                                      # image difference, CVA, 1−SSIM, PCA-kmeans
 uv run app/demo.py --model runs/kate_base/model.pt                       # raw Maxar → alignment → model → damage map
 ```
@@ -113,7 +115,7 @@ src/damagelens/            the system
   data/                    KATE-CD, xBD and Maxar Open Data readers, tiling
   align/                   phase correlation, ORB + RANSAC affine alignment
   baselines/               image difference, CVA, 1−SSIM, PCA-kmeans; dNBR, NDVI, NDWI change
-  models/                  6-channel U-Net (pre + post RGB)
+  models/                  6-channel U-Net (pre + post RGB), Siamese shared-encoder U-Net
   augment.py               flips/rotations, random pre-image shift
   train.py, evaluate.py    CLIs: damagelens-train, damagelens-eval
   summarize.py             align + predict tile by tile, per-cell damage summary
