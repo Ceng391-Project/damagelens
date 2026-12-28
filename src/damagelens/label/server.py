@@ -64,8 +64,9 @@ class Handler(SimpleHTTPRequestHandler):
             return
         try:
             ann = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            allowed = {c["name"] for c in json.load(open(self.area / "manifest.json")).get("classes", [])} or set(CLASS_VALUE)
             polys = [dict(cls=q["cls"], points=[[round(float(x), 1), round(float(y), 1)] for x, y in q["points"]])
-                     for q in ann.get("polygons", []) if q.get("cls") in CLASS_VALUE and len(q.get("points", [])) >= 3]
+                     for q in ann.get("polygons", []) if q.get("cls") in allowed and len(q.get("points", [])) >= 3]
             status = ann.get("status", "todo")
             assert status in ("todo", "done", "skip")
         except (ValueError, KeyError, TypeError, AssertionError):

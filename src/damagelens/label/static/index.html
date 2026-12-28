@@ -37,11 +37,7 @@
   </section>
   <aside>
     <h3>Class</h3>
-    <div id="classes">
-      <button data-cls="damaged" class="cls damaged on"><kbd>1</kbd> damaged</button>
-      <button data-cls="destroyed" class="cls destroyed"><kbd>2</kbd> destroyed</button>
-      <button data-cls="intact" class="cls intact"><kbd>3</kbd> intact building</button>
-    </div>
+    <div id="classes"></div>
     <h3>Tile</h3>
     <div class="row">
       <button id="mark-done" class="primary"><kbd>V</kbd> done</button>
@@ -54,7 +50,7 @@
       <dt>Enter / double-click</dt><dd>close the polygon</dd>
       <dt>Esc</dt><dd>cancel the drawing</dd>
       <dt>⌫</dt><dd>undo the last vertex</dd>
-      <dt>click a polygon</dt><dd>select it; 1/2/3 changes its class</dd>
+      <dt>click a polygon</dt><dd>select it; a class key changes its class</dd>
       <dt>Del</dt><dd>delete the selected polygon</dd>
       <dt>B (hold)</dt><dd>show the pre image in the post panel</dd>
       <dt>wheel</dt><dd>zoom</dd>
@@ -62,7 +58,7 @@
       <dt>0</dt><dd>reset the view</dd>
       <dt>H</dt><dd>hide/show polygons</dd>
     </dl>
-    <p class="muted">"Done": every damaged/destroyed building in the tile is drawn (an empty tile is fine if there is no damage). "Skip": unusable because of cloud, snow or bad alignment.</p>
+    <p id="help" class="muted">"Done": every damaged/destroyed building in the tile is drawn (an empty tile is fine if there is no damage). "Skip": unusable because of cloud, snow or bad alignment.</p>
   </aside>
 </main>
 <script src="app.js"></script>

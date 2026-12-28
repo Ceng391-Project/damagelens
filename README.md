@@ -117,10 +117,12 @@ src/damagelens/            the system
   augment.py               flips/rotations, random pre-image shift
   train.py, evaluate.py    CLIs: damagelens-train, damagelens-eval
   summarize.py             align + predict tile by tile, per-cell damage summary
+  mask/                    snow/cloud mask for the post image, its reference set and calibration
   metrics.py               pixel F1/IoU, xView2 score, building-level confusion matrix
   label/                   hand labeling: tile preparation, local web UI, labels → masks/GeoJSON
 app/demo.py                end-to-end demo on a raw Maxar scene
 labels/<area>/             label manifest and polygons (in git), tiles (not in git)
+reference/snowcloud/       snow/cloud reference tiles: manifest and polygons (in git), tiles (not in git)
 tests/                     fast unit tests
 experiments/feasibility/   feasibility scripts (01–05), the numbers above come from these
 experiments/multi-hazard/  xBD 5-class model, non-earthquake hazard tests, report builders
@@ -134,7 +136,7 @@ download_data.sh           data download
 - **Success on the labelled test does not carry over to raw scenes.** Models with F1 0.55–0.58 on KATE-CD flag only 0.6 % of pixels as damaged in heavily damaged Kahramanmaraş centre on raw Maxar imagery (0.09 % for the shift + negatives model), and less than 1 % even at threshold 0.3. The problem is neither the threshold nor alignment but a domain gap (scene selection, season, processing). This is the core problem of the project; the fix is fine-tuning on some labelled raw Maxar data (#2, #3).
 - **Every KATE-CD tile contains damage.** The model never saw an undamaged scene and the false-alarm rate cannot be measured. Undamaged negatives must be added to training.
 - **KATE-CD has no coordinates,** so the spatial summary needs georeferenced ground truth to be validated. We found no other open building-level set for Türkiye: the HOT OSM export was empty and Copernicus EMS EMSR648 requires a login.
-- **Season, viewing angle, snow and cloud:** many pre images are summer 2022, the post images February 2023. Snow and cloud produce false damage in both models. Prefer December 2022 / January 2023 pre images where available (e.g. Antakya).
+- **Season, viewing angle, snow and cloud:** many pre images are summer 2022, the post images February 2023. Snow and cloud produce false damage in both models. Prefer December 2022 / January 2023 pre images where available (e.g. Antakya). `--snow-mask` leaves snow/cloud pixels out; how well it works is in [docs/snow-cloud-mask.md](docs/snow-cloud-mask.md).
 - **Alignment:** a 16 px shift drops F1 from 0.55 to 0.36. Phase correlation brings it back to 0.49; tall buildings have parallax, so a single shift is not enough.
 - **Learning from other disasters does not transfer:** xBD applied to Türkiye directly gets F1 0.11–0.14, and xBD pretraining did not help fine-tuning either.
 - **Splits must be deterministic.** The first xBD run used a tier3 split that changed with Python's per-process hash seed, so evaluation overlapped with training (xView2 0.62 instead of 0.60). Fixed in #21; never iterate a `set` when assigning splits.
