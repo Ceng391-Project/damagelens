@@ -101,6 +101,20 @@ uv run damagelens-label prepare gaziantep-center --lon 37.38 --lat 37.07 --side-
 - Ready areas: `antakya-center` (pre 2022-12-22, closest to the event — start here) and `kahramanmaras-center` (pre 2022-07-26).
 - For training: `damagelens.label.load_labeled("antakya-center")` (KATE-CD convention: damaged + destroyed = 1). For maps: `damagelens-label export <area>` → `labels.geojson`.
 
+### Undamaged areas and false alarms
+
+```bash
+uv run damagelens-label serve sanliurfa-center   # V = undamaged, S = skip (damage, rubble, demolished or unsure)
+uv run damagelens-train --name kate_realneg --shift-px 16 --real-negatives gaziantep-west kilis-center
+uv run damagelens-false-alarm --model runs/kate_realneg/model.pt --buildings antakya-center
+```
+
+- Four 1 km² areas in cities with little damage: `gaziantep-west` and `kilis-center` for training, `sanliurfa-center` and `adana-east` only for measuring false alarms. Training refuses the last two.
+- Only tiles a person marked done are used, and a tile with a damage polygon is rejected.
+- Tiles are cut with `--no-register`, so they keep the raw pre/post offset.
+- `--buildings` also reports how many labelled intact, damaged and destroyed buildings are flagged, and compares models at the same false-alarm rate. A low false-alarm rate means little if damaged buildings are not flagged either.
+- Results: [docs/real-negatives.md](docs/real-negatives.md).
+
 ## Workflow and CI
 
 - One issue → one linked `feat/<no>-<name>` branch → one PR with `Closes #<no>`. Commit messages are one line: `type(scope): ... (#<no>)`.
@@ -122,6 +136,7 @@ src/damagelens/            the system
   train.py, evaluate.py    CLIs: damagelens-train, damagelens-eval
   summarize.py             align + predict tile by tile, per-cell damage summary
   mask/                    snow/cloud mask for the post image, its reference set and calibration
+  negatives.py             reviewed undamaged areas, false-alarm rate (damagelens-false-alarm)
   metrics.py               pixel F1/IoU, xView2 score, building-level confusion matrix
   label/                   hand labeling: tile preparation, local web UI, labels → masks/GeoJSON
 app/demo.py                end-to-end demo on a raw Maxar scene
@@ -138,7 +153,7 @@ download_data.sh           data download
 ## Things to watch
 
 - **Success on the labelled test does not carry over to raw scenes.** Models with F1 0.55–0.58 on KATE-CD flag only 0.6 % of pixels as damaged in heavily damaged Kahramanmaraş centre on raw Maxar imagery (0.09 % for the shift + negatives model), and less than 1 % even at threshold 0.3. The problem is neither the threshold nor alignment but a domain gap (scene selection, season, processing). This is the core problem of the project; the fix is fine-tuning on some labelled raw Maxar data (#2, #3).
-- **Every KATE-CD tile contains damage.** The model never saw an undamaged scene and the false-alarm rate cannot be measured. Undamaged negatives must be added to training.
+- **Every KATE-CD tile contains damage,** so KATE-CD alone cannot show the false-alarm rate. It is measured on 29 reviewed undamaged Maxar tiles in Şanlıurfa and Adana instead. Adding 31 real negatives to training lowers it (Şanlıurfa 2.69 % → 0.43 % of pixels, mean of 3 seeds), but destroyed buildings flagged in raw Antakya also drop from 38 % to 9 %: mostly a more cautious model, not a better one ([docs/real-negatives.md](docs/real-negatives.md)).
 - **KATE-CD has no coordinates,** so the spatial summary needs georeferenced ground truth to be validated. We found no other open building-level set for Türkiye: the HOT OSM export was empty and Copernicus EMS EMSR648 requires a login.
 - **Season, viewing angle, snow and cloud:** many pre images are summer 2022, the post images February 2023. Snow and cloud produce false damage in both models. Prefer December 2022 / January 2023 pre images where available (e.g. Antakya). `--snow-mask` leaves snow/cloud pixels out. It finds cloud well (holdout F1 0.85, pixel level, 4 tiles) but does not change the damage score of `kate_robust` (KATE-CD validation F1 0.51 with and without it) and hides none of its predicted damage in the two raw Maxar scenes: there the domain gap, not snow or cloud, is the bottleneck ([docs/snow-cloud-mask.md](docs/snow-cloud-mask.md)).
 - **Alignment:** a 16 px shift drops F1 from 0.55 to 0.36. Phase correlation brings it back to 0.49; tall buildings have parallax, so a single shift is not enough.

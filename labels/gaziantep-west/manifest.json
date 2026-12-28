@@ -1,0 +1,225 @@
+{
+ "name": "gaziantep-west",
+ "lon": 37.365,
+ "lat": 37.0655,
+ "side_m": 1024.0,
+ "gsd": 0.5,
+ "crs": "EPSG:32637",
+ "tile": 512,
+ "pre_date": "2023-01-02",
+ "post_date": "2023-02-08",
+ "created": "2026-12-28T15:53:18+00:00",
+ "register": false,
+ "drafted_by": "Claude Opus 5.6",
+ "source": "Maxar Open Data, Kahramanmaras-turkey-earthquake-23 (CC BY-NC 4.0)",
+ "tiles": [
+  {
+   "id": "gaziantep-west_000",
+   "row": 0,
+   "col": 0,
+   "x0": 354131.5639938719,
+   "y0": 4103900.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.043910980224609375
+  },
+  {
+   "id": "gaziantep-west_001",
+   "row": 0,
+   "col": 512,
+   "x0": 354387.5639938719,
+   "y0": 4103900.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.03849029541015625
+  },
+  {
+   "id": "gaziantep-west_002",
+   "row": 0,
+   "col": 1024,
+   "x0": 354643.5639938719,
+   "y0": 4103900.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.05605316162109375
+  },
+  {
+   "id": "gaziantep-west_003",
+   "row": 0,
+   "col": 1536,
+   "x0": 354899.5639938719,
+   "y0": 4103900.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.10525131225585938
+  },
+  {
+   "id": "gaziantep-west_004",
+   "row": 512,
+   "col": 0,
+   "x0": 354131.5639938719,
+   "y0": 4103644.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.0744476318359375
+  },
+  {
+   "id": "gaziantep-west_005",
+   "row": 512,
+   "col": 512,
+   "x0": 354387.5639938719,
+   "y0": 4103644.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.04613494873046875
+  },
+  {
+   "id": "gaziantep-west_006",
+   "row": 512,
+   "col": 1024,
+   "x0": 354643.5639938719,
+   "y0": 4103644.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.043476104736328125
+  },
+  {
+   "id": "gaziantep-west_007",
+   "row": 512,
+   "col": 1536,
+   "x0": 354899.5639938719,
+   "y0": 4103644.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.08424758911132812
+  },
+  {
+   "id": "gaziantep-west_008",
+   "row": 1024,
+   "col": 0,
+   "x0": 354131.5639938719,
+   "y0": 4103388.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.051082611083984375
+  },
+  {
+   "id": "gaziantep-west_009",
+   "row": 1024,
+   "col": 512,
+   "x0": 354387.5639938719,
+   "y0": 4103388.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.06505584716796875
+  },
+  {
+   "id": "gaziantep-west_010",
+   "row": 1024,
+   "col": 1024,
+   "x0": 354643.5639938719,
+   "y0": 4103388.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.02777099609375
+  },
+  {
+   "id": "gaziantep-west_011",
+   "row": 1024,
+   "col": 1536,
+   "x0": 354899.5639938719,
+   "y0": 4103388.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.049236297607421875
+  },
+  {
+   "id": "gaziantep-west_012",
+   "row": 1536,
+   "col": 0,
+   "x0": 354131.5639938719,
+   "y0": 4103132.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.02617645263671875
+  },
+  {
+   "id": "gaziantep-west_013",
+   "row": 1536,
+   "col": 512,
+   "x0": 354387.5639938719,
+   "y0": 4103132.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.04331207275390625
+  },
+  {
+   "id": "gaziantep-west_014",
+   "row": 1536,
+   "col": 1024,
+   "x0": 354643.5639938719,
+   "y0": 4103132.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.033519744873046875
+  },
+  {
+   "id": "gaziantep-west_015",
+   "row": 1536,
+   "col": 1536,
+   "x0": 354899.5639938719,
+   "y0": 4103132.7632647445,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.06090545654296875
+  }
+ ]
+}

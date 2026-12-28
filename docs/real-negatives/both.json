@@ -1,0 +1,577 @@
+{
+ "runs": {
+  "both_s0": {
+   "kate_test_f1": 0.5556734282327338,
+   "train_args": {
+    "name": "both_s0",
+    "epochs": 30,
+    "shift_px": 16,
+    "negatives": 200,
+    "real_negatives": [
+     "gaziantep-west",
+     "kilis-center"
+    ],
+    "colour_aug": false,
+    "shadow_aug": false,
+    "seed": 0
+   },
+   "thr": 0.8,
+   "areas": {
+    "sanliurfa-center": {
+     "tiles": 13,
+     "km2": 0.84860625,
+     "pixel_rate": 0.0,
+     "regions_per_km2": 0.0,
+     "tiles_with_region": 0.0,
+     "pixel_rate_by_thr": {
+      "0.1": 0.0004922777790052807,
+      "0.2": 0.0001794118296913321,
+      "0.3": 0.00010546705259359097,
+      "0.4": 6.157154746385617e-05,
+      "0.5": 2.4451858562201257e-05,
+      "0.6": 2.6514063501182086e-06,
+      "0.7": 0.0,
+      "0.8": 0.0,
+      "0.9": 0.0
+     }
+    },
+    "adana-east": {
+     "tiles": 16,
+     "km2": 1.0439625,
+     "pixel_rate": 0.0,
+     "regions_per_km2": 0.0,
+     "tiles_with_region": 0.0,
+     "pixel_rate_by_thr": {
+      "0.1": 0.001049367194702875,
+      "0.2": 0.00043464204892417114,
+      "0.3": 0.0002104960666690614,
+      "0.4": 9.459152028928242e-05,
+      "0.5": 4.190763557120107e-05,
+      "0.6": 1.1015721350144282e-05,
+      "0.7": 0.0,
+      "0.8": 0.0,
+      "0.9": 0.0
+     }
+    }
+   },
+   "buildings": {
+    "area": "antakya-center",
+    "tiles": 24,
+    "intact": {
+     "buildings": 360,
+     "flagged": 0.0
+    },
+    "damaged": {
+     "buildings": 176,
+     "flagged": 0.0
+    },
+    "destroyed": {
+     "buildings": 114,
+     "flagged": 0.0
+    },
+    "auc_destroyed_vs_intact": 0.744346978557505
+   },
+   "equal_false_alarm": {
+    "0.001": {
+     "thr": 0.08446134626865387,
+     "intact": 0.0,
+     "damaged": 0.0,
+     "destroyed": 0.017543859649122806
+    },
+    "0.0025": {
+     "thr": 0.028006384149193764,
+     "intact": 0.0,
+     "damaged": 0.0,
+     "destroyed": 0.043859649122807015
+    },
+    "0.005": {
+     "thr": 0.008556781336665154,
+     "intact": 0.0,
+     "damaged": 0.0,
+     "destroyed": 0.06140350877192982
+    },
+    "0.01": {
+     "thr": 0.004207602236419916,
+     "intact": 0.0,
+     "damaged": 0.005681818181818182,
+     "destroyed": 0.07894736842105263
+    },
+    "0.02": {
+     "thr": 0.0028196489438414574,
+     "intact": 0.008333333333333333,
+     "damaged": 0.005681818181818182,
+     "destroyed": 0.08771929824561403
+    }
+   }
+  },
+  "both_s1": {
+   "kate_test_f1": 0.5517408763955695,
+   "train_args": {
+    "name": "both_s1",
+    "epochs": 30,
+    "shift_px": 16,
+    "negatives": 200,
+    "real_negatives": [
+     "gaziantep-west",
+     "kilis-center"
+    ],
+    "colour_aug": false,
+    "shadow_aug": false,
+    "seed": 1
+   },
+   "thr": 0.9,
+   "areas": {
+    "sanliurfa-center": {
+     "tiles": 13,
+     "km2": 0.84860625,
+     "pixel_rate": 0.0,
+     "regions_per_km2": 0.0,
+     "tiles_with_region": 0.0,
+     "pixel_rate_by_thr": {
+      "0.1": 0.0013878639239340979,
+      "0.2": 0.0006672705981130825,
+      "0.3": 0.0003688400833719997,
+      "0.4": 3.682508819608623e-05,
+      "0.5": 0.0,
+      "0.6": 0.0,
+      "0.7": 0.0,
+      "0.8": 0.0,
+      "0.9": 0.0
+     }
+    },
+    "adana-east": {
+     "tiles": 16,
+     "km2": 1.0439625,
+     "pixel_rate": 0.0,
+     "regions_per_km2": 0.0,
+     "tiles_with_region": 0.0,
+     "pixel_rate_by_thr": {
+      "0.1": 0.0004722391848366201,
+      "0.2": 0.00011805979620915502,
+      "0.3": 2.035513727744052e-05,
+      "0.4": 0.0,
+      "0.5": 0.0,
+      "0.6": 0.0,
+      "0.7": 0.0,
+      "0.8": 0.0,
+      "0.9": 0.0
+     }
+    }
+   },
+   "buildings": {
+    "area": "antakya-center",
+    "tiles": 24,
+    "intact": {
+     "buildings": 360,
+     "flagged": 0.0
+    },
+    "damaged": {
+     "buildings": 176,
+     "flagged": 0.0
+    },
+    "destroyed": {
+     "buildings": 114,
+     "flagged": 0.0
+    },
+    "auc_destroyed_vs_intact": 0.7701998050682262
+   },
+   "equal_false_alarm": {
+    "0.001": {
+     "thr": 0.0877196192741394,
+     "intact": 0.005555555555555556,
+     "damaged": 0.0,
+     "destroyed": 0.06140350877192982
+    },
+    "0.0025": {
+     "thr": 0.023674672469496727,
+     "intact": 0.005555555555555556,
+     "damaged": 0.005681818181818182,
+     "destroyed": 0.13157894736842105
+    },
+    "0.005": {
+     "thr": 0.005509417038410902,
+     "intact": 0.016666666666666666,
+     "damaged": 0.022727272727272728,
+     "destroyed": 0.15789473684210525
+    },
+    "0.01": {
+     "thr": 0.0033577780704945326,
+     "intact": 0.03333333333333333,
+     "damaged": 0.03977272727272727,
+     "destroyed": 0.17543859649122806
+    },
+    "0.02": {
+     "thr": 0.0017081501428037882,
+     "intact": 0.05277777777777778,
+     "damaged": 0.05113636363636364,
+     "destroyed": 0.21929824561403508
+    }
+   }
+  },
+  "both_s2": {
+   "kate_test_f1": 0.548977900439705,
+   "train_args": {
+    "name": "both_s2",
+    "epochs": 30,
+    "shift_px": 16,
+    "negatives": 200,
+    "real_negatives": [
+     "gaziantep-west",
+     "kilis-center"
+    ],
+    "colour_aug": false,
+    "shadow_aug": false,
+    "seed": 2
+   },
+   "thr": 0.6,
+   "areas": {
+    "sanliurfa-center": {
+     "tiles": 13,
+     "km2": 0.84860625,
+     "pixel_rate": 0.001191954454730919,
+     "regions_per_km2": 1.1784028222747593,
+     "tiles_with_region": 0.07692307692307693,
+     "pixel_rate_by_thr": {
+      "0.1": 0.002682339424202921,
+      "0.2": 0.0018866229184618898,
+      "0.3": 0.0016041008418215162,
+      "0.4": 0.0014568004890371713,
+      "0.5": 0.0013248193729423982,
+      "0.6": 0.001191954454730919,
+      "0.7": 0.0010225590490289223,
+      "0.8": 0.0007747998556456543,
+      "0.9": 0.00032288237330328404
+     }
+    },
+    "adana-east": {
+     "tiles": 16,
+     "km2": 1.0439625,
+     "pixel_rate": 0.0,
+     "regions_per_km2": 0.0,
+     "tiles_with_region": 0.0,
+     "pixel_rate_by_thr": {
+      "0.1": 0.0,
+      "0.2": 0.0,
+      "0.3": 0.0,
+      "0.4": 0.0,
+      "0.5": 0.0,
+      "0.6": 0.0,
+      "0.7": 0.0,
+      "0.8": 0.0,
+      "0.9": 0.0
+     }
+    }
+   },
+   "buildings": {
+    "area": "antakya-center",
+    "tiles": 24,
+    "intact": {
+     "buildings": 360,
+     "flagged": 0.0
+    },
+    "damaged": {
+     "buildings": 176,
+     "flagged": 0.0
+    },
+    "destroyed": {
+     "buildings": 114,
+     "flagged": 0.043859649122807015
+    },
+    "auc_destroyed_vs_intact": 0.6506091617933724
+   },
+   "equal_false_alarm": {
+    "0.001": {
+     "thr": 0.1309817135334015,
+     "intact": 0.008333333333333333,
+     "damaged": 0.0,
+     "destroyed": 0.09649122807017543
+    },
+    "0.0025": {
+     "thr": 0.0460350327193737,
+     "intact": 0.008333333333333333,
+     "damaged": 0.005681818181818182,
+     "destroyed": 0.13157894736842105
+    },
+    "0.005": {
+     "thr": 0.018289033323526382,
+     "intact": 0.019444444444444445,
+     "damaged": 0.011363636363636364,
+     "destroyed": 0.14912280701754385
+    },
+    "0.01": {
+     "thr": 0.005114261526614428,
+     "intact": 0.030555555555555555,
+     "damaged": 0.03409090909090909,
+     "destroyed": 0.22807017543859648
+    },
+    "0.02": {
+     "thr": 0.0013055921299383044,
+     "intact": 0.06944444444444445,
+     "damaged": 0.056818181818181816,
+     "destroyed": 0.30701754385964913
+    }
+   }
+  }
+ },
+ "mean_std": {
+  "both": {
+   "seeds": 3,
+   "kate_test_f1": [
+    0.5521307350226694,
+    0.003364745966436191
+   ],
+   "train_args/epochs": [
+    30.0,
+    0.0
+   ],
+   "train_args/shift_px": [
+    16.0,
+    0.0
+   ],
+   "train_args/negatives": [
+    200.0,
+    0.0
+   ],
+   "train_args/colour_aug": [
+    0.0,
+    0.0
+   ],
+   "train_args/shadow_aug": [
+    0.0,
+    0.0
+   ],
+   "train_args/seed": [
+    1.0,
+    1.0
+   ],
+   "thr": [
+    0.7666666666666667,
+    0.1527525231651947
+   ],
+   "areas/sanliurfa-center/tiles": [
+    13.0,
+    0.0
+   ],
+   "areas/sanliurfa-center/km2": [
+    0.84860625,
+    0.0
+   ],
+   "areas/sanliurfa-center/pixel_rate": [
+    0.000397318151576973,
+    0.0006881752253006697
+   ],
+   "areas/sanliurfa-center/regions_per_km2": [
+    0.3928009407582531,
+    0.6803511866541471
+   ],
+   "areas/sanliurfa-center/tiles_with_region": [
+    0.025641025641025644,
+    0.04441155916843275
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.1": [
+    0.0015208270423807664,
+    0.0011010685244759954
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.2": [
+    0.0009111017820887681,
+    0.0008793364885608504
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.3": [
+    0.0006928026592623689,
+    0.0008001185046523139
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.4": [
+    0.0005183990415657046,
+    0.0008127736796144304
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.5": [
+    0.00044975707716819985,
+    0.0007579247914278794
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.6": [
+    0.0003982019536936791,
+    0.0006874111085559089
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.7": [
+    0.00034085301634297413,
+    0.000590374742219136
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.8": [
+    0.00025826661854855146,
+    0.0004473309052251017
+   ],
+   "areas/sanliurfa-center/pixel_rate_by_thr/0.9": [
+    0.00010762745776776135,
+    0.00018641622514323626
+   ],
+   "areas/adana-east/tiles": [
+    16.0,
+    0.0
+   ],
+   "areas/adana-east/km2": [
+    1.0439625,
+    0.0
+   ],
+   "areas/adana-east/pixel_rate": [
+    0.0,
+    0.0
+   ],
+   "areas/adana-east/regions_per_km2": [
+    0.0,
+    0.0
+   ],
+   "areas/adana-east/tiles_with_region": [
+    0.0,
+    0.0
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.1": [
+    0.0005072021265131651,
+    0.0005255565457661558
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.2": [
+    0.00018423394837777538,
+    0.00022475028695126775
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.3": [
+    7.695040131550065e-05,
+    0.00011610088911993652
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.4": [
+    3.153050676309414e-05,
+    5.461243970207315e-05
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.5": [
+    1.3969211857067025e-05,
+    2.4195384678133675e-05
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.6": [
+    3.6719071167147606e-06,
+    6.359929686823709e-06
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.7": [
+    0.0,
+    0.0
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.8": [
+    0.0,
+    0.0
+   ],
+   "areas/adana-east/pixel_rate_by_thr/0.9": [
+    0.0,
+    0.0
+   ],
+   "buildings/tiles": [
+    24.0,
+    0.0
+   ],
+   "buildings/intact/buildings": [
+    360.0,
+    0.0
+   ],
+   "buildings/intact/flagged": [
+    0.0,
+    0.0
+   ],
+   "buildings/damaged/buildings": [
+    176.0,
+    0.0
+   ],
+   "buildings/damaged/flagged": [
+    0.0,
+    0.0
+   ],
+   "buildings/destroyed/buildings": [
+    114.0,
+    0.0
+   ],
+   "buildings/destroyed/flagged": [
+    0.014619883040935672,
+    0.025322380227615165
+   ],
+   "buildings/auc_destroyed_vs_intact": [
+    0.7217186484730345,
+    0.06292464923646494
+   ],
+   "equal_false_alarm/0.001/thr": [
+    0.10105422635873158,
+    0.025969115352416076
+   ],
+   "equal_false_alarm/0.001/intact": [
+    0.004629629629629629,
+    0.00424312564347763
+   ],
+   "equal_false_alarm/0.001/damaged": [
+    0.0,
+    0.0
+   ],
+   "equal_false_alarm/0.001/destroyed": [
+    0.05847953216374269,
+    0.03955482239318328
+   ],
+   "equal_false_alarm/0.0025/thr": [
+    0.03257202977935473,
+    0.011858763326807123
+   ],
+   "equal_false_alarm/0.0025/intact": [
+    0.004629629629629629,
+    0.00424312564347763
+   ],
+   "equal_false_alarm/0.0025/damaged": [
+    0.003787878787878788,
+    0.003280399256759238
+   ],
+   "equal_false_alarm/0.0025/destroyed": [
+    0.10233918128654969,
+    0.05064476045523032
+   ],
+   "equal_false_alarm/0.005/thr": [
+    0.01078507723286748,
+    0.00667485018929049
+   ],
+   "equal_false_alarm/0.005/intact": [
+    0.012037037037037035,
+    0.010516496936667173
+   ],
+   "equal_false_alarm/0.005/damaged": [
+    0.011363636363636362,
+    0.011363636363636364
+   ],
+   "equal_false_alarm/0.005/destroyed": [
+    0.12280701754385964,
+    0.05335756605524754
+   ],
+   "equal_false_alarm/0.01/thr": [
+    0.0042265472778429585,
+    0.0008783949674557644
+   ],
+   "equal_false_alarm/0.01/intact": [
+    0.021296296296296296,
+    0.01849535588466498
+   ],
+   "equal_false_alarm/0.01/damaged": [
+    0.026515151515151516,
+    0.01826449007763817
+   ],
+   "equal_false_alarm/0.01/destroyed": [
+    0.1608187134502924,
+    0.07562875530045358
+   ],
+   "equal_false_alarm/0.02/thr": [
+    0.0019444637388611834,
+    0.0007842034785008449
+   ],
+   "equal_false_alarm/0.02/intact": [
+    0.04351851851851852,
+    0.031590226128207374
+   ],
+   "equal_false_alarm/0.02/damaged": [
+    0.03787878787878788,
+    0.02802774353588777
+   ],
+   "equal_false_alarm/0.02/destroyed": [
+    0.20467836257309938,
+    0.11037769642208699
+   ]
+  }
+ }
+}
