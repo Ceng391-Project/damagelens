@@ -31,8 +31,11 @@ Feasibility is done: every step of the assignment was run end to end on open dat
 | CVA / 1−SSIM / PCA-kmeans / CVA+Otsu | 0.083–0.094 | 0.043–0.050 |
 | U-Net 5-class trained on xBD, applied to Türkiye directly (resolution matched) | 0.139 | 0.075 |
 | U-Net, xBD pretraining + KATE-CD fine-tuning | 0.500 | 0.333 |
-| U-Net, KATE-CD only | 0.552 | 0.382 |
-| **U-Net, KATE-CD + ±16 px shift + 200 undamaged negatives** (`--shift-px 16 --negatives 200`) | **0.579** | **0.407** |
+| U-Net, KATE-CD only (one run) | 0.552 | 0.382 |
+| U-Net, KATE-CD only (mean ± sample std, seeds 0–2) | 0.540 ± 0.010 | 0.370 ± 0.009 |
+| U-Net, KATE-CD + ±16 px shift + 200 undamaged negatives (`--shift-px 16 --negatives 200`, one run) | 0.579 | 0.407 |
+
+The last row is not a confirmed gain: a second run of the same two settings gave 0.578 without and 0.541 with shift + negatives ([docs/alignment.md](docs/alignment.md)). The clear benefit of shift augmentation is robustness, below.
 
 Robustness to misregistration (pre image shifted synthetically, no registration):
 
@@ -76,6 +79,7 @@ Other sets: `./download_data.sh xbd` (~24 GB), `flood`, `landslide`, `valencia`,
 uv run damagelens-train --name kate_base                                 # 6-channel U-Net on KATE-CD (~25 min on an M4)
 uv run damagelens-train --name kate_robust --shift-px 16 --negatives 200  # shift augmentation + undamaged negatives
 uv run damagelens-eval  --model runs/kate_base/model.pt --shifts 0 8 16 32 --register
+uv run damagelens-eval  --models runs/kate_s0/model.pt runs/kate_s1/model.pt runs/kate_s2/model.pt  # mean and std over seeds
 uv run damagelens-eval  --baselines                                      # image difference, CVA, 1−SSIM, PCA-kmeans
 uv run app/demo.py --model runs/kate_base/model.pt                       # raw Maxar → alignment → model → damage map
 ```

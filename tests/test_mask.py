@@ -61,6 +61,23 @@ def test_damage_map_returns_nan_where_masked(monkeypatch):
     assert not np.isnan(plain).any()
 
 
+def test_eval_mask_applies_to_single_and_multi_seed_runs(monkeypatch, tmp_path, capsys):
+    import damagelens.evaluate as evaluate
+    from damagelens.data.pairs import Pair
+    post = ground(); post[:128, :128] = 235
+    gt = np.zeros((256, 256), np.uint8); gt[200:220, 200:220] = 1
+    pred = gt.astype(np.float32); pred[40:80, 40:80] = 1  # false damage inside the snow field
+    monkeypatch.setattr(evaluate, "load_model", lambda path: (None, {}))
+    monkeypatch.setattr(evaluate, "load_kate", lambda split: [Pair(ground(seed=2), post, gt, {})])
+    monkeypatch.setattr(evaluate, "predict", lambda model, pre, post: pred[None])
+    params = tmp_path / "c.json"; json.dump(dict(chosen=MaskParams().to_dict()), open(params, "w"))
+    argv = ["--model", "a.pt", "--models", "a.pt", "b.pt"]
+    evaluate.main(argv); plain = json.loads(capsys.readouterr().out)
+    evaluate.main(argv + ["--snow-mask", str(params)]); masked = json.loads(capsys.readouterr().out)
+    assert plain["model"]["0"]["precision"] < 0.5 and masked["model"]["0"]["precision"] == 1
+    assert masked["multiseed"]["summary"]["0"]["precision"]["mean"] == 1 and masked["multiseed"]["summary"]["0"]["masked_frac"]["mean"] > 0
+
+
 def test_reference_scores_ignore_unsure_and_count_bright():
     polys = [dict(cls="snow", points=[[0, 0], [32, 0], [32, 32], [0, 32]]),
              dict(cls="bright", points=[[40, 40], [60, 40], [60, 60], [40, 60]]),

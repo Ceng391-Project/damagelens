@@ -49,6 +49,8 @@ def main(argv=None):
     ap.add_argument("--snow-mask", type=Path, help="calibration JSON from damagelens-mask calibrate; leaves snow/cloud and missing pixels out")
     ap.add_argument("--mask-pre", action="store_true", help="also mask snow/cloud in the pre image")
     a = ap.parse_args(argv)
+    if a.mask_pre and not a.snow_mask:
+        ap.error("--mask-pre needs --snow-mask")
     model, meta = load_model(a.model)
     params = MaskParams(**json.load(open(a.snow_mask))["chosen"]) if a.snow_mask else None
     prob, shifts = damage_map(model, np.load(a.pre), np.load(a.post), mask=params, mask_pre=a.mask_pre)
