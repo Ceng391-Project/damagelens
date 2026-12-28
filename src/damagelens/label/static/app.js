@@ -190,7 +190,14 @@ canvases.forEach((c) => {
   c.addEventListener("wheel", (e) => {
     e.preventDefault();
     const r = c.getBoundingClientRect(), k = c.width / r.width;
-    const cx = (e.clientX - r.left) * k, cy = (e.clientY - r.top) * k;
+    let cx = (e.clientX - r.left) * k, cy = (e.clientY - r.top) * k;
+    if (rot) {
+      const hw = c.width / 2, hh = c.height / 2;
+      const dx = cx - hw, dy = cy - hh;
+      if (rot === 1) { cx = hw + dy; cy = hh - dx; }
+      else if (rot === 2) { cx = hw - dx; cy = hh - dy; }
+      else if (rot === 3) { cx = hw - dy; cy = hh + dx; }
+    }
     const f = Math.exp(-e.deltaY * 0.0015), s = Math.min(Math.max(view.s * f, c.width / manifest.tile), 12 * c.width / manifest.tile);
     view.x = cx - ((cx - view.x) * s) / view.s; view.y = cy - ((cy - view.y) * s) / view.s; view.s = s; draw();
   }, { passive: false });
