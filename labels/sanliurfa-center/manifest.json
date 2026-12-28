@@ -1,0 +1,225 @@
+{
+ "name": "sanliurfa-center",
+ "lon": 38.797,
+ "lat": 37.16,
+ "side_m": 1024.0,
+ "gsd": 0.5,
+ "crs": "EPSG:32637",
+ "tile": 512,
+ "pre_date": "2023-01-02",
+ "post_date": "2023-02-09",
+ "created": "2026-12-28T15:53:06+00:00",
+ "register": false,
+ "drafted_by": "Claude Opus 5.6",
+ "source": "Maxar Open Data, Kahramanmaras-turkey-earthquake-23 (CC BY-NC 4.0)",
+ "tiles": [
+  {
+   "id": "sanliurfa-center_000",
+   "row": 0,
+   "col": 0,
+   "x0": 481463.7645217652,
+   "y0": 4113153.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.10531997680664062
+  },
+  {
+   "id": "sanliurfa-center_001",
+   "row": 0,
+   "col": 512,
+   "x0": 481719.7645217652,
+   "y0": 4113153.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.08977508544921875
+  },
+  {
+   "id": "sanliurfa-center_002",
+   "row": 0,
+   "col": 1024,
+   "x0": 481975.7645217652,
+   "y0": 4113153.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.14385986328125
+  },
+  {
+   "id": "sanliurfa-center_003",
+   "row": 0,
+   "col": 1536,
+   "x0": 482231.7645217652,
+   "y0": 4113153.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.08426284790039062
+  },
+  {
+   "id": "sanliurfa-center_004",
+   "row": 512,
+   "col": 0,
+   "x0": 481463.7645217652,
+   "y0": 4112897.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.07556915283203125
+  },
+  {
+   "id": "sanliurfa-center_005",
+   "row": 512,
+   "col": 512,
+   "x0": 481719.7645217652,
+   "y0": 4112897.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.14293289184570312
+  },
+  {
+   "id": "sanliurfa-center_006",
+   "row": 512,
+   "col": 1024,
+   "x0": 481975.7645217652,
+   "y0": 4112897.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.1048736572265625
+  },
+  {
+   "id": "sanliurfa-center_007",
+   "row": 512,
+   "col": 1536,
+   "x0": 482231.7645217652,
+   "y0": 4112897.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.0803375244140625
+  },
+  {
+   "id": "sanliurfa-center_008",
+   "row": 1024,
+   "col": 0,
+   "x0": 481463.7645217652,
+   "y0": 4112641.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.1023406982421875
+  },
+  {
+   "id": "sanliurfa-center_009",
+   "row": 1024,
+   "col": 512,
+   "x0": 481719.7645217652,
+   "y0": 4112641.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.08767318725585938
+  },
+  {
+   "id": "sanliurfa-center_010",
+   "row": 1024,
+   "col": 1024,
+   "x0": 481975.7645217652,
+   "y0": 4112641.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.06798553466796875
+  },
+  {
+   "id": "sanliurfa-center_011",
+   "row": 1024,
+   "col": 1536,
+   "x0": 482231.7645217652,
+   "y0": 4112641.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.04850006103515625
+  },
+  {
+   "id": "sanliurfa-center_012",
+   "row": 1536,
+   "col": 0,
+   "x0": 481463.7645217652,
+   "y0": 4112385.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.11821365356445312
+  },
+  {
+   "id": "sanliurfa-center_013",
+   "row": 1536,
+   "col": 512,
+   "x0": 481719.7645217652,
+   "y0": 4112385.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.08013153076171875
+  },
+  {
+   "id": "sanliurfa-center_014",
+   "row": 1536,
+   "col": 1024,
+   "x0": 481975.7645217652,
+   "y0": 4112385.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.0511932373046875
+  },
+  {
+   "id": "sanliurfa-center_015",
+   "row": 1536,
+   "col": 1536,
+   "x0": 482231.7645217652,
+   "y0": 4112385.217766754,
+   "pre_shift_px": [
+    0.0,
+    0.0
+   ],
+   "registered": false,
+   "snow_cloud": 0.084930419921875
+  }
+ ]
+}

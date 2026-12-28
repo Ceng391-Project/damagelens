@@ -20,6 +20,7 @@ def main(argv=None):
     p.add_argument("name"); p.add_argument("--lon", type=float, required=True); p.add_argument("--lat", type=float, required=True)
     p.add_argument("--side-m", type=float, default=1536); p.add_argument("--gsd", type=float, default=0.5)
     p.add_argument("--pre-date"); p.add_argument("--post-date")
+    p.add_argument("--no-register", action="store_true", help="keep the raw pre/post offset instead of aligning tile by tile")
     s = sub.add_parser("serve", help="open the labeling UI for an area (regenerates missing tiles from its manifest)")
     s.add_argument("name"); s.add_argument("--port", type=int, default=8765)
     e = sub.add_parser("export", help="write <area>/labels.geojson (lon/lat polygons)")
@@ -32,7 +33,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     if a.cmd == "prepare":
-        out, m = prepare_area(a.name, a.lon, a.lat, a.side_m, a.gsd, a.pre_date, a.post_date, ROOT)
+        out, m = prepare_area(a.name, a.lon, a.lat, a.side_m, a.gsd, a.pre_date, a.post_date, ROOT, register=not a.no_register)
         print(f"{len(m['tiles'])} tiles, pre {m['pre_date']}, post {m['post_date']} -> {out}")
     elif a.cmd == "serve":
         from .server import serve

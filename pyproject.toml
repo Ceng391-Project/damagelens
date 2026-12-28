@@ -50,6 +50,7 @@ damagelens-label = "damagelens.label.cli:main"
 damagelens-mask = "damagelens.mask.cli:main"
 damagelens-align-compare = "damagelens.align.compare:main"
 damagelens-tiepoints = "damagelens.align.tiepoints:main"
+damagelens-false-alarm = "damagelens.negatives:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -14,7 +14,7 @@ TILE = 512
 CRS = "EPSG:32637"
 
 
-def prepare_area(name, lon, lat, side_m=1536, gsd=0.5, pre_date=None, post_date=None, root=REPO_ROOT / "labels", write_manifest=True):
+def prepare_area(name, lon, lat, side_m=1536, gsd=0.5, pre_date=None, post_date=None, root=REPO_ROOT / "labels", write_manifest=True, register=True):
     out = root / name; (out / "tiles").mkdir(parents=True, exist_ok=True); (out / "annotations").mkdir(exist_ok=True)
     pre_d, post_d = items_near(load_index(), lon, lat)
     if not (pre_date and post_date):
@@ -26,7 +26,7 @@ def prepare_area(name, lon, lat, side_m=1536, gsd=0.5, pre_date=None, post_date=
     entries = []
     for k, (r, c) in enumerate(tiles(*post.shape[:2], TILE)):
         a, b = pre[r:r + TILE, c:c + TILE], post[r:r + TILE, c:c + TILE]
-        a, sh, ok = register_phase(b, a)
+        a, sh, ok = register_phase(b, a) if register else (a, (0.0, 0.0), False)
         tid = f"{name}_{k:03d}"
         Image.fromarray(a).save(out / "tiles" / f"{tid}_pre.png")
         Image.fromarray(b).save(out / "tiles" / f"{tid}_post.png")
@@ -34,7 +34,7 @@ def prepare_area(name, lon, lat, side_m=1536, gsd=0.5, pre_date=None, post_date=
                             pre_shift_px=[float(sh[0]), float(sh[1])], registered=bool(ok),
                             snow_cloud=snow_cloud_fraction(b)))
     manifest = dict(name=name, lon=lon, lat=lat, side_m=side_m, gsd=gsd, crs=CRS, tile=TILE,
-                    pre_date=pre_date, post_date=post_date, created=datetime.now(UTC).isoformat(timespec="seconds"),
+                    pre_date=pre_date, post_date=post_date, created=datetime.now(UTC).isoformat(timespec="seconds"), register=register,
                     source="Maxar Open Data, Kahramanmaras-turkey-earthquake-23 (CC BY-NC 4.0)", tiles=entries)
     if write_manifest:
         json.dump(manifest, open(out / "manifest.json", "w"), indent=1)
@@ -46,5 +46,5 @@ def ensure_tiles(area_dir: Path):
     m = json.load(open(area_dir / "manifest.json"))
     if all((area_dir / "tiles" / f"{t['id']}_post.png").exists() for t in m["tiles"]):
         return m
-    prepare_area(m["name"], m["lon"], m["lat"], m["side_m"], m["gsd"], m["pre_date"], m["post_date"], area_dir.parent, write_manifest=False)
+    prepare_area(m["name"], m["lon"], m["lat"], m["side_m"], m["gsd"], m["pre_date"], m["post_date"], area_dir.parent, write_manifest=False, register=m.get("register", True))
     return m
