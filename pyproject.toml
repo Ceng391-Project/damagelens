@@ -45,6 +45,7 @@ default-groups = ["dev", "experiments"]
 [project.scripts]
 damagelens-train = "damagelens.train:main"
 damagelens-eval = "damagelens.evaluate:main"
+damagelens-xbd = "damagelens.xbd_train:main"
 damagelens-summarize = "damagelens.summarize:main"
 damagelens-label = "damagelens.label.cli:main"
 damagelens-mask = "damagelens.mask.cli:main"

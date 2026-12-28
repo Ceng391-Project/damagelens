@@ -138,3 +138,55 @@ def test_photometric_matches_training_layout():
     assert out.shape == (2, 6, 32, 32) and out.dtype == torch.float32
     assert 0.0 <= out.min() and out.max() <= 255.0
     assert normalize(out).shape == (2, 6, 32, 32)
+
+
+def _fake_xbd(root, n=6, size=64):
+    import json as _json
+    from PIL import Image as _Image
+    rng = np.random.default_rng(0); index = []
+    for split in ("train", "tier3", "hold", "test"):
+        (root / split).mkdir(parents=True)
+        for k in range(n):
+            base = root / split / f"{k:05d}"
+            for s in ("pre", "post"):
+                _Image.fromarray(rng.integers(0, 255, (size, size, 3), dtype=np.uint8)).save(f"{base}_{s}.png")
+            m = rng.choice([0, 1, 2, 3, 4, 255], (size, size)).astype(np.uint8)
+            _Image.fromarray(m).save(f"{base}_mask.png")
+            ev = ["joplin-tornado", "palu-tsunami"][k % 2]
+            index.append(dict(id=f"{split}/{k:05d}", split=split, k=k, name=f"{split}/images/{ev}_{k:08d}", event=ev))
+    _json.dump(index, open(root / "index.json", "w"))
+
+
+def test_xbd_full_split_is_deterministic_and_disjoint(tmp_path):
+    from damagelens.data.xbd import full_split, tier3_parts
+    _fake_xbd(tmp_path, n=20)
+    parts = [full_split(s, tmp_path) for s in ("train", "val", "test")]
+    ids = [{r["id"] for r in p} for p in parts]
+    assert not (ids[0] & ids[1] or ids[0] & ids[2] or ids[1] & ids[2])
+    assert sum(map(len, ids)) == 80
+    ev = ["b", "a"] * 10
+    assert (tier3_parts(ev) == tier3_parts(list(ev))).all()
+
+
+def test_xbd_half_matches_pil_and_crops(tmp_path):
+    from damagelens.data.xbd import full_split, read_full
+    from damagelens.xbd_train import XBD, half
+    _fake_xbd(tmp_path)
+    rec = full_split("train", tmp_path)[0]
+    x, y = read_full(rec, tmp_path)
+    xh, yh = half(x, y)
+    xp, yp = read_full(rec, tmp_path, downsample=2)
+    assert np.abs(xh.astype(int) - xp.astype(int)).max() <= 1 and (yh == yp).all()
+    xc, yc, _ = XBD([rec], "full", crop=32, root=tmp_path)[0]
+    assert xc.shape == (32, 32, 6) and yc.shape == (32, 32)
+    xv, yv, _ = XBD([rec], "half", train=False, root=tmp_path)[0]
+    assert xv.shape == (32, 32, 6) and yv.shape == (64, 64)
+
+
+def test_init_from_copies_all_but_head(tmp_path):
+    from damagelens.train import init_from
+    src = build_unet(5, pretrained=False); torch.save(src.state_dict(), tmp_path / "m.pt")
+    dst = init_from(build_unet(1, pretrained=False), tmp_path / "m.pt", log=lambda *_: None)
+    a, b = src.state_dict(), dst.state_dict()
+    assert all(torch.equal(a[k], b[k]) for k in b if not k.startswith("segmentation_head"))
+    assert b["segmentation_head.0.weight"].shape[0] == 1

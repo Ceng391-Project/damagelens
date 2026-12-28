@@ -32,7 +32,20 @@ def negatives_from_pre(pairs, n: int, seed: int = 0):
     return np.stack(out), np.zeros((len(out),) + pairs[0].mask.shape, np.uint8)
 
 
-def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=0, colour_aug=False, shadow_aug=False, pos_weight=5.0, seed=0, log=print):
+def init_from(model, path, log=print):
+    # start from another checkpoint (e.g. the xBD 5-class U-Net, #10): encoder and decoder are copied, the head is not
+    src = torch.load(path, map_location="cpu")
+    own = model.state_dict()
+    keep = {k: v for k, v in src.items() if not k.startswith("segmentation_head") and k in own and own[k].shape == v.shape}
+    missing = sorted(k for k in own if k not in keep)
+    if any(not k.startswith("segmentation_head") for k in missing):
+        raise ValueError(f"{path} does not match the U-Net beyond the head: {missing[:5]}")
+    model.load_state_dict(keep, strict=False)
+    log(dict(init=str(path), copied=len(keep), new=missing))
+    return model
+
+
+def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=0, colour_aug=False, shadow_aug=False, pos_weight=5.0, seed=0, init=None, log=print):
     torch.manual_seed(seed); np.random.seed(seed)
     dev = device()
     xtr, ytr = stack(train)
@@ -40,7 +53,10 @@ def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=
         xn, yn = negatives_from_pre(train, negatives, seed)
         xtr, ytr = np.concatenate([xtr, xn]), np.concatenate([ytr, yn])
     xtr, ytr = torch.from_numpy(xtr), torch.from_numpy(ytr)[:, None]
-    model = build_unet(1).to(dev)
+    model = build_unet(1)
+    if init:
+        model = init_from(model, init, log)
+    model = model.to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     dice = smp.losses.DiceLoss("binary")
@@ -77,8 +93,9 @@ def main(argv=None):
     ap.add_argument("--colour-aug", action="store_true", help="random brightness, contrast and colour jitter on pre/post")
     ap.add_argument("--shadow-aug", action="store_true", help="random half-plane shadow simulation on pre/post")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--init", help="checkpoint to start from, e.g. runs/xbd_full_focal/model.pt (head is re-initialised)")
     a = ap.parse_args(argv)
-    model, info = train_binary(load_kate("train"), load_kate("validation"), a.epochs, shift_px=a.shift_px, negatives=a.negatives, colour_aug=a.colour_aug, shadow_aug=a.shadow_aug, seed=a.seed)
+    model, info = train_binary(load_kate("train"), load_kate("validation"), a.epochs, shift_px=a.shift_px, negatives=a.negatives, colour_aug=a.colour_aug, shadow_aug=a.shadow_aug, seed=a.seed, init=a.init)
     test = load_kate("test")
     prob = predict(model, np.stack([p.pre for p in test]), np.stack([p.post for p in test]))
     info["test"] = {k: float(v) for k, v in binary_scores(prob > info["thr"], np.stack([p.mask for p in test])).items()}

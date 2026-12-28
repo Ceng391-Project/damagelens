@@ -82,6 +82,9 @@ uv run damagelens-eval  --model runs/kate_base/model.pt --shifts 0 8 16 32 --reg
 uv run damagelens-eval  --models runs/kate_s0/model.pt runs/kate_s1/model.pt runs/kate_s2/model.pt  # mean and std over seeds
 uv run damagelens-eval  --baselines                                      # image difference, CVA, 1−SSIM, PCA-kmeans
 uv run app/demo.py --model runs/kate_base/model.pt                       # raw Maxar → alignment → model → damage map
+uv run damagelens-xbd prep                                               # data/xbd/*.parquet → data/xbd_full (1024 px PNGs, 23 GB)
+uv run damagelens-xbd train --name xbd_half_ce --res half --loss ce      # 5-class xBD U-Net; --res full = 512 px crops of 1024 px scenes, --loss focal
+uv run damagelens-train --name kate_xbd --init runs/xbd_half_ce/model.pt # KATE-CD fine-tuning from the xBD model (head re-initialised)
 ```
 
 Outputs go to `runs/<name>/` (`model.pt` + `model.json` with the threshold and metrics). `app/demo.py` defaults to Kahramanmaraş centre; pick another area with `--lon --lat --side-m`.
@@ -120,6 +123,7 @@ src/damagelens/            the system
   models/                  6-channel U-Net (pre + post RGB)
   augment.py               flips/rotations, random pre-image shift
   train.py, evaluate.py    CLIs: damagelens-train, damagelens-eval
+  xbd_train.py             CLI damagelens-xbd: full/half-resolution xBD 5-class training, focal or weighted CE
   summarize.py             align + predict tile by tile, per-cell damage summary
   mask/                    snow/cloud mask for the post image, its reference set and calibration
   metrics.py               pixel F1/IoU, xView2 score, building-level confusion matrix
