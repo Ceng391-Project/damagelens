@@ -17,6 +17,18 @@ def build_unet(classes: int = 1, encoder: str = "resnet18", pretrained: bool = T
     return smp.Unet(encoder, encoder_weights="imagenet" if pretrained else None, in_channels=6, classes=classes)
 
 
+ARCHS = ("unet", "siamese")
+
+
+def build_model(arch: str = "unet", classes: int = 1, encoder: str = "resnet18", pretrained: bool = True, fusion: str = "concat") -> torch.nn.Module:
+    if arch == "unet":
+        return build_unet(classes, encoder, pretrained)
+    if arch == "siamese":
+        from .siamese import build_siamese
+        return build_siamese(classes, encoder, pretrained, fusion)
+    raise ValueError(f"arch must be one of {ARCHS}, got {arch!r}")
+
+
 def normalize(x: torch.Tensor) -> torch.Tensor:
     if x.shape[-1] == 6:
         x = x.permute(0, 3, 1, 2)
@@ -48,6 +60,6 @@ def save_model(model: torch.nn.Module, path: Path, **meta) -> None:
 def load_model(path: Path, dev: str | None = None):
     path = Path(path); meta_path = path.with_suffix(".json")
     meta = json.load(open(meta_path)) if meta_path.exists() else {}
-    model = build_unet(meta.get("classes", 1), meta.get("encoder", "resnet18"), pretrained=False)
+    model = build_model(meta.get("arch", "unet"), meta.get("classes", 1), meta.get("encoder", "resnet18"), pretrained=False, fusion=meta.get("fusion", "concat"))
     model.load_state_dict(torch.load(path, map_location="cpu"))
     return model.to(dev or device()).eval(), meta

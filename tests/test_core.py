@@ -138,3 +138,23 @@ def test_photometric_matches_training_layout():
     assert out.shape == (2, 6, 32, 32) and out.dtype == torch.float32
     assert 0.0 <= out.min() and out.max() <= 255.0
     assert normalize(out).shape == (2, 6, 32, 32)
+
+
+def test_siamese_shapes_and_roundtrip(tmp_path):
+    from damagelens.models import build_model, load_model, save_model
+    x = np.random.default_rng(0).integers(0, 255, (2, 64, 64, 3), dtype=np.uint8)
+    for fusion in ("concat", "diff"):
+        m = build_model("siamese", 1, pretrained=False, fusion=fusion).eval()
+        p = predict(m, x, x[::-1])
+        assert p.shape == (2, 64, 64) and np.isfinite(p).all()
+        save_model(m, tmp_path / fusion / "model.pt", arch="siamese", fusion=fusion, classes=1, encoder="resnet18")
+        m2, meta = load_model(tmp_path / fusion / "model.pt", dev="cpu")
+        assert meta["arch"] == "siamese" and np.allclose(predict(m2, x, x[::-1]), predict(m.cpu(), x, x[::-1]), atol=1e-5)
+
+
+def test_siamese_diff_is_symmetric_and_shares_weights():
+    from damagelens.models import SiameseUnet
+    m = SiameseUnet(pretrained=False, fusion="diff").eval()
+    a, b = (torch.randn(1, 3, 64, 64) for _ in range(2))
+    assert torch.allclose(m(torch.cat([a, b], 1)), m(torch.cat([b, a], 1)), atol=1e-5)
+    assert next(m.encoder.parameters()).shape[1] == 3  # one 3-channel encoder used for both dates

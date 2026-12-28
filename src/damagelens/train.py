@@ -11,7 +11,7 @@ from . import RUNS_DIR
 from .augment import flip_rotate, misregister, photometric
 from .data import load_kate
 from .metrics import best_threshold, binary_scores
-from .models import build_unet, normalize, predict, save_model
+from .models import ARCHS, build_model, normalize, predict, save_model
 from .models.unet import device
 
 
@@ -32,7 +32,7 @@ def negatives_from_pre(pairs, n: int, seed: int = 0):
     return np.stack(out), np.zeros((len(out),) + pairs[0].mask.shape, np.uint8)
 
 
-def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=0, colour_aug=False, shadow_aug=False, pos_weight=5.0, seed=0, log=print):
+def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=0, colour_aug=False, shadow_aug=False, pos_weight=5.0, seed=0, arch="unet", fusion="concat", log=print):
     torch.manual_seed(seed); np.random.seed(seed)
     dev = device()
     xtr, ytr = stack(train)
@@ -40,7 +40,7 @@ def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=
         xn, yn = negatives_from_pre(train, negatives, seed)
         xtr, ytr = np.concatenate([xtr, xn]), np.concatenate([ytr, yn])
     xtr, ytr = torch.from_numpy(xtr), torch.from_numpy(ytr)[:, None]
-    model = build_unet(1).to(dev)
+    model = build_model(arch, 1, fusion=fusion).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     dice = smp.losses.DiceLoss("binary")
@@ -69,8 +69,10 @@ def train_binary(train, val, epochs=30, batch=8, lr=3e-4, shift_px=0, negatives=
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Train the 6-channel U-Net on KATE-CD")
+    ap = argparse.ArgumentParser(description="Train a change-detection model on KATE-CD")
     ap.add_argument("--name", required=True)
+    ap.add_argument("--arch", choices=ARCHS, default="unet", help="unet: 6-channel early fusion; siamese: shared encoder + feature fusion")
+    ap.add_argument("--fusion", choices=["concat", "diff"], default="concat", help="siamese feature fusion")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--shift-px", type=int, default=0, help="random pre-image misregistration during training")
     ap.add_argument("--negatives", type=int, default=0, help="number of synthetic undamaged (pre, pre) tiles to add")
@@ -78,12 +80,12 @@ def main(argv=None):
     ap.add_argument("--shadow-aug", action="store_true", help="random half-plane shadow simulation on pre/post")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
-    model, info = train_binary(load_kate("train"), load_kate("validation"), a.epochs, shift_px=a.shift_px, negatives=a.negatives, colour_aug=a.colour_aug, shadow_aug=a.shadow_aug, seed=a.seed)
+    model, info = train_binary(load_kate("train"), load_kate("validation"), a.epochs, shift_px=a.shift_px, negatives=a.negatives, colour_aug=a.colour_aug, shadow_aug=a.shadow_aug, seed=a.seed, arch=a.arch, fusion=a.fusion)
     test = load_kate("test")
     prob = predict(model, np.stack([p.pre for p in test]), np.stack([p.post for p in test]))
     info["test"] = {k: float(v) for k, v in binary_scores(prob > info["thr"], np.stack([p.mask for p in test])).items()}
     out = RUNS_DIR / a.name / "model.pt"
-    save_model(model, out, classes=1, encoder="resnet18", thr=info["thr"], args=vars(a), val_f1=info["val_f1"], test=info["test"], hist=info["hist"])
+    save_model(model, out, arch=a.arch, fusion=a.fusion, classes=1, encoder="resnet18", thr=info["thr"], args=vars(a), val_f1=info["val_f1"], test=info["test"], hist=info["hist"])
     print(json.dumps(dict(name=a.name, val_f1=info["val_f1"], thr=info["thr"], test=info["test"]), indent=1))
 
 
