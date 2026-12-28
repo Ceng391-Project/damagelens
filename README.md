@@ -17,7 +17,7 @@ Feasibility is done: every step of the assignment was run end to end on open dat
 | Pre/post imagery | `damagelens.data` (`kate`, `xbd`, `maxar`) | KATE-CD (Maxar + Pleiades, 0.3–0.5 m), xBD, raw Maxar Open Data, NAIP aircraft imagery |
 | Align image pairs | `damagelens.align` (phase correlation, ORB + RANSAC) | Hand-marked tie points: raw Maxar pairs are offset by ~5–9 px (~3–5 m), almost constant per scene; per-tile phase correlation and ORB do not reduce it ([docs/alignment.md](docs/alignment.md)) |
 | Find changed regions, segment damage | `damagelens.models`, `damagelens.train` | KATE-CD test F1 **0.55**; xBD 5-class xView2 score **0.60** |
-| Spatial summary | `damagelens.summarize`, `app/demo.py` | Kahramanmaraş centre, 1.5 km², 48 m cell heat map |
+| Spatial summary | `damagelens.summarize`, `damagelens.district`, `app/demo.py` | 48 m cell heat map (Kahramanmaraş centre, 1.5 km²); damage per neighbourhood with a map page for Antakya and Kahramanmaraş, preliminary numbers ([docs/district-summary.md](docs/district-summary.md)) |
 | Baselines vs learned model | `damagelens.baselines`, `damagelens.evaluate` | 5 classical methods F1 0.08–0.09, U-Net 0.55 |
 
 ![KATE-CD predictions](docs/figures/kate_predictions.png)
@@ -82,6 +82,7 @@ uv run damagelens-eval  --model runs/kate_base/model.pt --shifts 0 8 16 32 --reg
 uv run damagelens-eval  --models runs/kate_s0/model.pt runs/kate_s1/model.pt runs/kate_s2/model.pt  # mean and std over seeds
 uv run damagelens-eval  --baselines                                      # image difference, CVA, 1−SSIM, PCA-kmeans
 uv run app/demo.py --model runs/kate_base/model.pt                       # raw Maxar → alignment → model → damage map
+uv run damagelens-district map antakya-center --open                     # damage per neighbourhood → runs/district/antakya-center/map.html
 ```
 
 Outputs go to `runs/<name>/` (`model.pt` + `model.json` with the threshold and metrics). `app/demo.py` defaults to Kahramanmaraş centre; pick another area with `--lon --lat --side-m`.
@@ -121,12 +122,14 @@ src/damagelens/            the system
   augment.py               flips/rotations, random pre-image shift
   train.py, evaluate.py    CLIs: damagelens-train, damagelens-eval
   summarize.py             align + predict tile by tile, per-cell damage summary
+  district/                damage per neighbourhood (OSM boundaries) and the map page
   mask/                    snow/cloud mask for the post image, its reference set and calibration
   metrics.py               pixel F1/IoU, xView2 score, building-level confusion matrix
   label/                   hand labeling: tile preparation, local web UI, labels → masks/GeoJSON
 app/demo.py                end-to-end demo on a raw Maxar scene
 labels/<area>/             label manifest and polygons (in git), tiles (not in git)
 reference/snowcloud/       snow/cloud reference tiles: manifest and polygons (in git), tiles (not in git)
+reference/districts/       neighbourhood boundaries from OpenStreetMap (ODbL)
 tests/                     fast unit tests
 experiments/feasibility/   feasibility scripts (01–05), the numbers above come from these
 experiments/multi-hazard/  xBD 5-class model, non-earthquake hazard tests, report builders
@@ -162,4 +165,5 @@ Work is tracked as issues on the [DamageLens project board](https://github.com/o
 - KATE-CD: https://huggingface.co/datasets/CSCRS/kate-cd (ITÜ CSCRS)
 - xBD / xView2: https://xview2.org, mirror https://huggingface.co/datasets/hannan022/xview2-xbd
 - Maxar Open Data Program: https://maxar-opendata.s3.amazonaws.com/events/catalog.json
+- Neighbourhood boundaries: © OpenStreetMap contributors, ODbL 1.0 (`reference/districts/`)
 - Sen1Floods11, Landslide4Sense, UAV landslide set, Copernicus EMS EMSR773, NOAA MRMS/SPC/NWS DAT, MODIS LST, Meteostat, NIFC, EFFIS: details in the `experiments/multi-hazard/` scripts

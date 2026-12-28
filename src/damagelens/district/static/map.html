@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DamageLens district map</title>
+<style>
+:root { --bg:#15191c; --panel:#1d2226; --line:#2f363b; --fg:#e3e7e9; --muted:#9aa5ab; --accent:#4fa3e0; --damaged:#ff9f1c; --destroyed:#e63946; --intact:#2ec4b6;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; height:100vh; display:grid; grid-template:auto minmax(0,1fr)/minmax(0,1fr) 440px; background:var(--bg); color:var(--fg); font:14px/1.45 var(--sans); }
+header { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
+h1 { font-size:16px; margin:0; } h1 span, .muted { color:var(--muted); font-weight:400; }
+.group { display:flex; align-items:center; gap:6px; }
+button { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:4px 10px; cursor:pointer; }
+button:hover { border-color:var(--muted); } button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#0b1620; font-weight:600; }
+button:focus-visible, tr:focus-visible { outline:2px solid var(--accent); outline-offset:-1px; }
+button:disabled { opacity:.4; cursor:default; }
+#map { position:relative; min-width:0; overflow:hidden; background:#000; }
+svg.scene { width:100%; height:100%; display:block; cursor:grab; touch-action:none; } svg.scene.drag { cursor:grabbing; }
+.district { stroke:#fff; stroke-width:1.5; stroke-opacity:.75; vector-effect:non-scaling-stroke; }
+.district.on { stroke-width:3.5; stroke-opacity:1; }
+.b { fill:none; stroke-width:1.6; vector-effect:non-scaling-stroke; pointer-events:none; }
+.b.damaged { stroke:var(--damaged); } .b.destroyed { stroke:var(--destroyed); } .b.intact { stroke:var(--intact); }
+.name { fill:#fff; stroke:#000; stroke-opacity:.8; paint-order:stroke; text-anchor:middle; dominant-baseline:middle; pointer-events:none; font-weight:600; }
+#legend { position:absolute; left:12px; bottom:12px; background:rgba(21,25,28,.9); border:1px solid var(--line); border-radius:6px; padding:8px 12px; font-size:12.5px; max-width:300px; }
+#legend .ramp { display:flex; margin:6px 0 2px; } #legend .ramp i { flex:1; height:10px; } #legend .ends { display:flex; justify-content:space-between; }
+.key { display:inline-block; width:12px; height:12px; border:2px solid; margin:0 5px -2px 0; } #keys span { margin-right:12px; white-space:nowrap; }
+#tip { position:fixed; pointer-events:none; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:6px 10px; font-size:12.5px; display:none; max-width:280px; }
+aside { border-left:1px solid var(--line); overflow:auto; padding:12px 16px; }
+aside h2 { font-size:14px; margin:0 0 4px; } aside p { margin:0 0 12px; }
+table { border-collapse:collapse; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+th { position:sticky; top:-12px; background:var(--bg); color:var(--muted); font-weight:500; text-align:right; vertical-align:bottom; padding:6px 4px; }
+td { text-align:right; padding:5px 4px; border-top:1px solid var(--line); } th:first-child, td:first-child { text-align:left; }
+tbody tr { cursor:pointer; } tbody tr.split { cursor:default; } .split td { padding-top:14px; font-weight:600; } tbody tr:not(.split):hover, tbody tr.on { background:var(--panel); }
+.bar { display:block; height:4px; margin-top:3px; background:#a284e0; border-radius:0 2px 2px 0; min-width:0; }
+footer { margin-top:14px; font-size:12px; color:var(--muted); }
+@media (max-width:900px) { body { height:auto; grid-template:auto 70vh auto/minmax(0,1fr); } aside { border-left:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>DamageLens <span id="title"></span></h1>
+  <div class="group" id="source" role="group" aria-label="Damage source"><span class="muted">Damage from</span></div>
+  <div class="group" id="base" role="group" aria-label="Image"><span class="muted">Image</span></div>
+  <div class="group" id="layers" role="group" aria-label="Layers"><span class="muted">Show</span></div>
+  <button id="reset">Reset view</button>
+</header>
+<div id="map"><div id="legend"></div></div>
+<aside>
+  <h2 id="head"></h2><p class="muted" id="note"></p>
+  <table><thead></thead><tbody></tbody></table>
+  <footer id="credit"></footer>
+</aside>
+<div id="tip"></div>
+<script>
+const D = /*DATA*/null;
+const S = D.summary, N = D.size, NS = "http://www.w3.org/2000/svg", $ = q => document.querySelector(q);
+const RAMP = ["#3a2a5c", "#5a3f94", "#7d5cc4", "#a284e0", "#cdb9f7"];
+const has = { labels: !!S.scene.labels, model: !!S.scene.model };
+const state = { src: has.labels ? "labels" : "model", base: "post", fill: true, detail: true, names: true, sel: null };
+const pct = v => v == null ? "–" : v === 0 ? "0 %" : v < 0.0005 ? "< 0.05 %" : (100 * v).toFixed(1) + " %";
+const cover = v => v > 0 && v < 0.01 ? "< 1 %" : v < 1 && v > 0.99 ? "> 99 %" : Math.round(100 * v) + " %";
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; };
+const rows = S.districts.filter(r => r.id);
+// one scale for both sources, so that a nearly blind model looks nearly blind next to the labels
+const top_ = Math.max(...rows.flatMap(r => ["labels", "model"].map(s => r[s]?.ranked ? r[s].damaged_share : 0)), 0.05);
+const max = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1].find(v => v >= top_) ?? 1;
+const colour = v => RAMP[Math.min(4, Math.floor(v / max * 5))];
+
+const svg = el("svg", { class: "scene", viewBox: `0 0 ${N} ${N}`, "aria-label": "Damage map" }); $("#map").prepend(svg);
+const defs = el("defs", {}, svg), clip = el("clipPath", { id: "done" }, defs);
+el("rect", { width: N, height: N }, el("clipPath", { id: "scene" }, defs));
+for (const [x, y, k] of D.done_tiles ?? []) el("rect", { x, y, width: k, height: k }, clip);
+const img = Object.fromEntries(["pre", "post"].map(k => [k, el("image", { href: D[k], width: N, height: N }, svg)]));
+const gFill = el("g", {}, svg), gModel = el("g", {}, svg), gLab = el("g", {}, svg), gLine = el("g", {}, svg), gName = el("g", {}, svg);
+if (D.model_px) el("image", { href: D.model_px, width: N, height: N, style: "image-rendering:pixelated;pointer-events:none" }, gModel);
+for (const b of D.buildings ?? []) el("polygon", { points: b.p, class: "b " + b.c }, gLab);
+const fill = {}, line = {};
+for (const r of rows) {
+  const s = D.shapes[r.id];
+  fill[r.id] = el("path", { d: s.d, "fill-rule": "evenodd", "fill-opacity": .6, "pointer-events": "none" }, gFill);
+  const p = line[r.id] = el("path", { d: s.d, class: "district", fill: "transparent" }, gLine);
+  p.onmousemove = e => tip(e, r); p.onmouseleave = () => $("#tip").style.display = "none"; p.onclick = () => moved || select(r.id);
+  if (s.at) { const t = el("text", { x: s.at[0], y: s.at[1], class: "name" }, gName); t.textContent = r.name; t.dataset.room = s.at[2]; }
+}
+
+function tip(e, r) {
+  const t = $("#tip"), v = r[state.src]; t.textContent = "";
+  const add = (s, bold) => { const d = document.createElement("div"); d.textContent = s; if (bold) d.style.fontWeight = 600; t.append(d); };
+  add(r.name, true);
+  if (!v || v.damaged_share == null) add(state.src === "labels" ? "No finished label tile here: unknown" : "No usable pixels: unknown");
+  else { add(`${pct(v.damaged_share)} of the assessed area is ${state.src === "labels" ? "damaged" : "marked as damaged"}`); if (state.src === "labels") add(`${v.destroyed} destroyed, ${v.damaged} damaged buildings`); add(`${cover(v.coverage)} of the neighbourhood assessed${v.ranked ? "" : ", too little to rank"}`); }
+  t.style.display = "block"; t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + "px"; t.style.top = Math.min(e.clientY + 14, innerHeight - t.offsetHeight - 8) + "px";
+}
+
+let view = [0, 0, N, N];
+function setView(v) {
+  view = v; svg.setAttribute("viewBox", v.join(" "));
+  const scale = Math.max(v[2] / svg.clientWidth, v[3] / svg.clientHeight), size = 13 * scale;
+  for (const t of gName.children) { t.setAttribute("font-size", size); t.setAttribute("stroke-width", 3 * scale); t.style.display = t.textContent.length * size * .27 < t.dataset.room * 1.25 ? "" : "none"; }
+}
+const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+svg.addEventListener("wheel", e => {
+  e.preventDefault(); const [x, y] = at(e), w = Math.min(N * 1.2, Math.max(N / 24, view[2] * Math.exp(e.deltaY * .0015))), k = w / view[2];
+  setView([x - (x - view[0]) * k, y - (y - view[1]) * k, w, w]);
+}, { passive: false });
+let drag = null, moved = false;
+svg.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, ...view]; moved = false; });
+addEventListener("pointermove", e => {
+  if (!drag) return; const s = 1 / svg.getScreenCTM().a, dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+  if (Math.hypot(dx, dy) > 4) { moved = true; svg.classList.add("drag"); } if (moved) setView([drag[2] - dx * s, drag[3] - dy * s, view[2], view[3]]);
+});
+addEventListener("pointerup", () => { drag = null; svg.classList.remove("drag"); });
+addEventListener("resize", () => setView(view));
+
+function select(id, zoom) {
+  state.sel = state.sel === id && !zoom ? null : id; render();
+  if (zoom) { const b = line[id].getBBox(), x0 = Math.max(0, b.x), y0 = Math.max(0, b.y), w = Math.min(N, b.x + b.width) - x0, h = Math.min(N, b.y + b.height) - y0, s = Math.max(w, h) * 1.25; setView([x0 + w / 2 - s / 2, y0 + h / 2 - s / 2, s, s]); }
+}
+
+function buttons(box, items, get, set) {
+  for (const [k, text, on = true] of items) { const b = document.createElement("button"); b.textContent = text; b.disabled = !on; b.onclick = () => { set(k); render(); }; b.sync = () => b.setAttribute("aria-pressed", get(k)); $(box).append(b); }
+}
+buttons("#source", [["labels", "hand labels", has.labels], ["model", "model", has.model]], k => state.src === k, k => state.src = k);
+buttons("#base", [["pre", "pre"], ["post", "post"]], k => state.base === k, k => state.base = k);
+buttons("#layers", [["fill", "damage share"], ["detail", "buildings / pixels"], ["names", "names"]], k => state[k], k => state[k] = !state[k]);
+$("#reset").onclick = () => setView([0, 0, N, N]);
+
+function render() {
+  const lab = state.src === "labels", tot = S.scene[state.src];
+  document.querySelectorAll("header .group button").forEach(b => b.sync());
+  img.pre.style.display = state.base === "pre" ? "" : "none"; img.post.style.display = state.base === "post" ? "" : "none";
+  gFill.style.display = state.fill ? "" : "none"; gName.style.display = state.names ? "" : "none";
+  gModel.style.display = !lab && state.detail ? "" : "none"; gLab.style.display = lab && state.detail ? "" : "none";
+  gFill.setAttribute("clip-path", lab ? "url(#done)" : "url(#scene)");
+  for (const r of rows) { const v = r[state.src]; fill[r.id].setAttribute("fill", v.ranked && v.damaged_share != null ? colour(v.damaged_share) : "none"); line[r.id].classList.toggle("on", state.sel === r.id); }
+  if (state.sel) gLine.append(line[state.sel]);
+
+  $("#head").textContent = lab ? `${pct(tot.damaged_share)} of the labelled area is damaged` : `The model marks ${pct(tot.damaged_share)} of the area as damaged`;
+  $("#note").textContent = lab
+    ? `${tot.destroyed} destroyed and ${tot.damaged} damaged buildings drawn by hand. ${cover(tot.coverage)} of the scene is labelled; the rest is unknown, not undamaged.` + (has.model ? ` On the same pixels the model (${S.model.name}) marks ${pct(tot.model_share_here)}.` : "")
+    : `Prediction of ${S.model.name} at threshold ${S.model.thr}. Snow, cloud and missing pixels are left out. ` + (has.labels ? `Check: on the hand-labelled part it marks ${pct(S.scene.labels.model_share_here)}, the labels ${pct(S.scene.labels.damaged_share)}.` : "There are no hand labels here to check it against.") + " A low value does not mean a neighbourhood is safe.";
+  const head = ["Neighbourhood", lab ? "Damaged area" : "Marked area", ...(lab ? ["Destroyed", "Damaged"] : []), "Assessed"];
+  $("thead").innerHTML = "<tr>" + head.map(h => `<th scope="col">${h}</th>`).join("") + "</tr>";
+  const body = $("tbody"); body.textContent = "";
+  let split = false; const few = `Less than ${100 * S.min_coverage} % assessed, not ranked`;
+  for (const r of [...rows].sort((a, b) => b[state.src].ranked - a[state.src].ranked || (b[state.src].damaged_share ?? -1) - (a[state.src].damaged_share ?? -1) || a.name.localeCompare(b.name, "tr"))) {
+    const v = r[state.src], none = v.damaged_share == null; if (!v.ranked && !split) { split = true; body.insertAdjacentHTML("beforeend", `<tr class="split"><td colspan="${head.length}">${few}</td></tr>`); }
+    const tr = document.createElement("tr"); tr.tabIndex = 0; tr.className = state.sel === r.id ? "on" : "";
+    for (const x of [r.name, none ? "unknown" : pct(v.damaged_share), ...(lab ? [none ? "–" : v.destroyed, none ? "–" : v.damaged] : []), cover(v.coverage)]) { const td = document.createElement("td"); td.textContent = x; if (none || !v.ranked) td.className = "muted"; tr.append(td); }
+    if (v.ranked && v.damaged_share) { const b = document.createElement("span"); b.className = "bar"; b.style.width = 100 * v.damaged_share / max + "%"; b.style.marginLeft = "auto"; tr.children[1].append(b); }
+    tr.onclick = () => select(r.id, true); tr.onkeydown = e => { if (e.key === "Enter") select(r.id, true); };
+    body.append(tr);
+  }
+  const L = $("#legend"); L.innerHTML = `<div>Damaged share of the assessed area</div><div class="ramp">${RAMP.map(c => `<i style="background:${c}"></i>`).join("")}</div><div class="ends"><span>0</span><span>${100 * max} %</span></div><div id="keys"></div>`;
+  $("#keys").innerHTML = lab ? ["destroyed", "damaged", "intact"].map(c => `<span><i class="key" style="border-color:var(--${c})"></i>${c}</span>`).join("") + '<div class="muted">No colour: not labelled, or neighbourhood under 25 % labelled</div>'
+    : '<span><i class="key" style="border-color:#e63946;background:#e63946"></i>predicted damage</span><span><i class="key" style="border-color:#96a0a8;background:#96a0a8"></i>snow, cloud</span>';
+}
+$("#title").textContent = `${S.area}, pre ${S.pre_date}, post ${S.post_date}`;
+$("#credit").textContent = `"Assessed" is the part of the whole neighbourhood that was labelled or predicted, including the part outside this scene. Images: ${S.imagery}. Boundaries: ${S.boundaries}.`;
+render(); setView(view);
+</script>
+</body>
+</html>

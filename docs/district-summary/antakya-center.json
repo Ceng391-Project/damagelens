@@ -1,0 +1,664 @@
+{
+ "area": "antakya-center",
+ "level": "pixel, share of the assessed area",
+ "created": "2026-12-28T16:27:44+00:00",
+ "pre_date": "2022-12-22",
+ "post_date": "2023-02-08",
+ "gsd": 0.5,
+ "imagery": "Maxar Open Data, Kahramanmaras-turkey-earthquake-23 (CC BY-NC 4.0)",
+ "boundaries": "OpenStreetMap contributors (ODbL 1.0), https://www.openstreetmap.org/copyright",
+ "osm_timestamp": "2026-12-28T16:20:00Z",
+ "model": {
+  "name": "kate_robust",
+  "thr": 0.9,
+  "register": false,
+  "snow_mask": {
+   "bright": 150,
+   "grey": 20,
+   "smooth": 0.08,
+   "min_area": 1600,
+   "grow": 0
+  }
+ },
+ "min_coverage": 0.25,
+ "scene": {
+  "area_ha": 419.4304,
+  "model": {
+   "assessed_ha": 418.811725,
+   "coverage": 0.9985249638557434,
+   "damaged_share": 0.0002917181938972697
+  },
+  "labels": {
+   "assessed_ha": 157.28640000000001,
+   "coverage": 0.375,
+   "damaged_share": 0.12613534927368164,
+   "damaged": 176,
+   "destroyed": 114,
+   "intact": 360,
+   "model_share_here": 0.000245335051899269
+  }
+ },
+ "districts": [
+  {
+   "id": 0,
+   "osm_id": null,
+   "name": "(no neighbourhood)",
+   "area_ha": 4.469175,
+   "in_scene": 1.0,
+   "model": {
+    "assessed_ha": 4.469175,
+    "coverage": 1.0,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 1,
+   "osm_id": 13423457,
+   "name": "Şehitler",
+   "area_ha": 2.788664345740527,
+   "in_scene": 0.058074396887300664,
+   "model": {
+    "assessed_ha": 0.16195,
+    "coverage": 0.058074396887300664,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 2,
+   "osm_id": 13423459,
+   "name": "Sofular",
+   "area_ha": 5.775458977589011,
+   "in_scene": 0.9086420698967073,
+   "model": {
+    "assessed_ha": 5.247825000000001,
+    "coverage": 0.9086420698967073,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 3,
+   "osm_id": 13423460,
+   "name": "Barbaros",
+   "area_ha": 0.5638608663693071,
+   "in_scene": 0.9993600081317389,
+   "model": {
+    "assessed_ha": 0.5635,
+    "coverage": 0.9993600081317389,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 4,
+   "osm_id": 13423461,
+   "name": "İplik Pazarı",
+   "area_ha": 1.531522021190077,
+   "in_scene": 1.0,
+   "model": {
+    "assessed_ha": 1.5319,
+    "coverage": 1.0,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 5,
+   "osm_id": 13423462,
+   "name": "Küçükdalyan",
+   "area_ha": 548.4784948313982,
+   "in_scene": 0.0779083417174551,
+   "model": {
+    "assessed_ha": 42.458925,
+    "coverage": 0.07741219646734161,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 20.457175,
+    "coverage": 0.0372980439393317,
+    "damaged_share": 0.031001347937826215,
+    "damaged": 11,
+    "destroyed": 5,
+    "intact": 23,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  },
+  {
+   "id": 6,
+   "osm_id": 13423463,
+   "name": "Orhanlı",
+   "area_ha": 10.054941343724728,
+   "in_scene": 0.7297780015971506,
+   "model": {
+    "assessed_ha": 7.337875,
+    "coverage": 0.7297780015971506,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 7,
+   "osm_id": 13423464,
+   "name": "Hacı Ömer Alpagot",
+   "area_ha": 25.06443330192715,
+   "in_scene": 0.017452020348146764,
+   "model": {
+    "assessed_ha": 0.437425,
+    "coverage": 0.017452020348146764,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 8,
+   "osm_id": 13423465,
+   "name": "Haraparası",
+   "area_ha": 90.55401502584294,
+   "in_scene": 0.8915292157610049,
+   "model": {
+    "assessed_ha": 80.516625,
+    "coverage": 0.8891557704760148,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 42.978775,
+    "coverage": 0.4746203134972471,
+    "damaged_share": 0.14432240099909782,
+    "damaged": 43,
+    "destroyed": 6,
+    "intact": 50,
+    "model_share_here": 0.0,
+    "ranked": true
+   }
+  },
+  {
+   "id": 9,
+   "osm_id": 13423466,
+   "name": "Şeyhali",
+   "area_ha": 2.83487508979477,
+   "in_scene": 1.0,
+   "model": {
+    "assessed_ha": 2.8349,
+    "coverage": 1.0,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 10,
+   "osm_id": 13423467,
+   "name": "Habib-i Neccar",
+   "area_ha": 2.412969703374058,
+   "in_scene": 0.999888227616915,
+   "model": {
+    "assessed_ha": 2.4127,
+    "coverage": 0.999888227616915,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 11,
+   "osm_id": 13423468,
+   "name": "Meydan",
+   "area_ha": 15.03736936430484,
+   "in_scene": 0.9999987122544927,
+   "model": {
+    "assessed_ha": 14.970725,
+    "coverage": 0.9955680835729793,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 12,
+   "osm_id": 13423469,
+   "name": "Yenicami",
+   "area_ha": 5.90476201177463,
+   "in_scene": 1.0,
+   "model": {
+    "assessed_ha": 5.90505,
+    "coverage": 1.0,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 13,
+   "osm_id": 13423470,
+   "name": "Akevler",
+   "area_ha": 66.15202884674687,
+   "in_scene": 0.7942050442884285,
+   "model": {
+    "assessed_ha": 52.538250000000005,
+    "coverage": 0.79420466637107,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 23.1645,
+    "coverage": 0.35017066602242464,
+    "damaged_share": 0.10098642319065812,
+    "damaged": 29,
+    "destroyed": 18,
+    "intact": 100,
+    "model_share_here": 0.0,
+    "ranked": true
+   }
+  },
+  {
+   "id": 14,
+   "osm_id": 13423471,
+   "name": "General Şükrü Kanatlı",
+   "area_ha": 53.738505993531646,
+   "in_scene": 1.0,
+   "model": {
+    "assessed_ha": 53.738825000000006,
+    "coverage": 1.0,
+    "damaged_share": 0.0007806274141647124,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 36.45575,
+    "coverage": 0.6783915802271853,
+    "damaged_share": 0.16386783977836145,
+    "damaged": 60,
+    "destroyed": 45,
+    "intact": 81,
+    "model_share_here": 0.0010567605933220411,
+    "ranked": true
+   }
+  },
+  {
+   "id": 15,
+   "osm_id": 13423472,
+   "name": "Cebrail",
+   "area_ha": 29.992354110554608,
+   "in_scene": 0.9999415147424527,
+   "model": {
+    "assessed_ha": 29.990575,
+    "coverage": 0.9999406811966794,
+    "damaged_share": 0.002157344432375838,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 2.0671500000000003,
+    "coverage": 0.06892256581061602,
+    "damaged_share": 0.2906296108168251,
+    "damaged": 0,
+    "destroyed": 7,
+    "intact": 0,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  },
+  {
+   "id": 16,
+   "osm_id": 13423473,
+   "name": "Emek",
+   "area_ha": 51.24465205814164,
+   "in_scene": 0.5589510095122058,
+   "model": {
+    "assessed_ha": 28.6432,
+    "coverage": 0.558950033800634,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 9.183250000000001,
+    "coverage": 0.17920406581316586,
+    "damaged_share": 0.12710369422590043,
+    "damaged": 10,
+    "destroyed": 8,
+    "intact": 14,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  },
+  {
+   "id": 17,
+   "osm_id": 13423474,
+   "name": "Aksaray",
+   "area_ha": 66.98704982232303,
+   "in_scene": 0.014454659558351356,
+   "model": {
+    "assessed_ha": 0.968275,
+    "coverage": 0.014454659558351356,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.50205,
+    "coverage": 0.007494732210653273,
+    "damaged_share": 0.0,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 2,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  },
+  {
+   "id": 18,
+   "osm_id": 13423475,
+   "name": "Ulucami",
+   "area_ha": 5.353329751438648,
+   "in_scene": 0.8611135898664118,
+   "model": {
+    "assessed_ha": 4.609825,
+    "coverage": 0.8611135898664118,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 19,
+   "osm_id": 13423476,
+   "name": "Zenginler",
+   "area_ha": 5.879978506992012,
+   "in_scene": 0.17471152297213585,
+   "model": {
+    "assessed_ha": 1.0273,
+    "coverage": 0.17471152297213585,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 20,
+   "osm_id": 13423477,
+   "name": "Altınçay",
+   "area_ha": 77.24555271698162,
+   "in_scene": 0.05940956907660432,
+   "model": {
+    "assessed_ha": 4.589125,
+    "coverage": 0.05940956907660432,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 2.091975,
+    "coverage": 0.027082141643347987,
+    "damaged_share": 0.22957970339033687,
+    "damaged": 2,
+    "destroyed": 2,
+    "intact": 1,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  },
+  {
+   "id": 21,
+   "osm_id": 13423480,
+   "name": "Esenlik",
+   "area_ha": 39.70792005071398,
+   "in_scene": 0.1886021728268626,
+   "model": {
+    "assessed_ha": 7.489000000000001,
+    "coverage": 0.1886021728268626,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 22,
+   "osm_id": 13423481,
+   "name": "Gazi",
+   "area_ha": 39.5221142852122,
+   "in_scene": 0.310466057343271,
+   "model": {
+    "assessed_ha": 12.270275,
+    "coverage": 0.310466057343271,
+    "damaged_share": 0.0,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 23,
+   "osm_id": 13423482,
+   "name": "Cumhuriyet",
+   "area_ha": 44.14754815765396,
+   "in_scene": 0.7342372646436579,
+   "model": {
+    "assessed_ha": 32.3529,
+    "coverage": 0.7328357145557789,
+    "damaged_share": 0.00047986424709995084,
+    "ranked": true
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 24,
+   "osm_id": 13423483,
+   "name": "Kışlasaray",
+   "area_ha": 40.82785477856696,
+   "in_scene": 0.03338039697141872,
+   "model": {
+    "assessed_ha": 1.3628500000000001,
+    "coverage": 0.03338039697141872,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 0.0,
+    "coverage": 0.0,
+    "damaged_share": null,
+    "damaged": 0,
+    "destroyed": 0,
+    "intact": 0,
+    "model_share_here": null,
+    "ranked": false
+   }
+  },
+  {
+   "id": 25,
+   "osm_id": 13423726,
+   "name": "Odabaşı",
+   "area_ha": 504.1353633283973,
+   "in_scene": 0.005721429619530773,
+   "model": {
+    "assessed_ha": 2.8843750000000004,
+    "coverage": 0.005721429619530773,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 2.8843750000000004,
+    "coverage": 0.005721429619530773,
+    "damaged_share": 0.117261105092091,
+    "damaged": 0,
+    "destroyed": 4,
+    "intact": 0,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  },
+  {
+   "id": 26,
+   "osm_id": 13423727,
+   "name": "Ürgenpaşa",
+   "area_ha": 76.84552302918063,
+   "in_scene": 0.22774781548892808,
+   "model": {
+    "assessed_ha": 17.498375,
+    "coverage": 0.2277084508014257,
+    "damaged_share": 0.0,
+    "ranked": false
+   },
+   "labels": {
+    "assessed_ha": 17.5014,
+    "coverage": 0.22774781548892808,
+    "damaged_share": 0.12014181722605048,
+    "damaged": 21,
+    "destroyed": 19,
+    "intact": 89,
+    "model_share_here": 0.0,
+    "ranked": false
+   }
+  }
+ ]
+}
