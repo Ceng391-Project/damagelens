@@ -1,0 +1,662 @@
+{
+ "created": "2026-12-28T15:24:11+00:00",
+ "level": "pixel",
+ "target": "snow or cloud in the post image (reference/snowcloud), unsure pixels left out",
+ "constraint": {
+  "kate_split": "validation",
+  "max_damage_masked": 0.01
+ },
+ "grid": {
+  "bright": [
+   150,
+   170,
+   190,
+   210
+  ],
+  "grey": [
+   20,
+   30,
+   45
+  ],
+  "smooth": [
+   0.02,
+   0.04,
+   0.08
+  ],
+  "min_area": [
+   100,
+   400,
+   1600
+  ],
+  "grow": [
+   0,
+   3,
+   6
+  ]
+ },
+ "trials": 324,
+ "feasible": 263,
+ "chosen": {
+  "bright": 150,
+  "grey": 20,
+  "smooth": 0.08,
+  "min_area": 1600,
+  "grow": 0
+ },
+ "tune": {
+  "precision": 0.9330853264331836,
+  "recall": 0.9842946271529552,
+  "f1": 0.9580061289007142,
+  "target_px": 241064,
+  "masked_px": 254294,
+  "bright_px": 15315,
+  "bright_masked": 0.010643160300359125,
+  "tiles": 4
+ },
+ "tune_tiles": {
+  "nurdagi-a": {
+   "precision": 0.9856503022133322,
+   "recall": 0.9986166425827371,
+   "f1": 0.9920911076388432,
+   "iou": 0.9843063347866113,
+   "tp": 113335,
+   "target_px": 113492,
+   "masked_px": 114985,
+   "bright_px": 0,
+   "bright_masked_px": 0,
+   "snow_px": 2368,
+   "snow_masked_px": 2330,
+   "cloud_px": 111124,
+   "cloud_masked_px": 111005
+  },
+  "antakya-south-a": {
+   "precision": 0.9264739958291052,
+   "recall": 0.9861539900832632,
+   "f1": 0.9553828914193432,
+   "iou": 0.914577105402229,
+   "tp": 115951,
+   "target_px": 117579,
+   "masked_px": 125153,
+   "bright_px": 0,
+   "bright_masked_px": 0,
+   "snow_px": 0,
+   "snow_masked_px": 0,
+   "cloud_px": 117579,
+   "cloud_masked_px": 115951
+  },
+  "kahramanmaras-west": {
+   "precision": 0.564566261655835,
+   "recall": 0.7997598318823176,
+   "f1": 0.6618907615222163,
+   "iou": 0.4946462833446803,
+   "tp": 7992,
+   "target_px": 9993,
+   "masked_px": 14156,
+   "bright_px": 12717,
+   "bright_masked_px": 163,
+   "snow_px": 9993,
+   "snow_masked_px": 7992,
+   "cloud_px": 0,
+   "cloud_masked_px": 0
+  },
+  "antakya-south-city": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "iou": 0.0,
+   "tp": 0,
+   "target_px": 0,
+   "masked_px": 0,
+   "bright_px": 2598,
+   "bright_masked_px": 0,
+   "snow_px": 0,
+   "snow_masked_px": 0,
+   "cloud_px": 0,
+   "cloud_masked_px": 0
+  }
+ },
+ "kate_val": {
+  "damage_masked": 0.00016776934421128113,
+  "masked": 0.017325661399147728
+ },
+ "holdout": {
+  "chosen": {
+   "pooled": {
+    "precision": 0.9670017593208549,
+    "recall": 0.7580526466259357,
+    "f1": 0.8498726074007903,
+    "target_px": 377764,
+    "masked_px": 296137,
+    "bright_px": 52164,
+    "bright_masked": 0.14759220918641208,
+    "tiles": 4
+   },
+   "by_kind": {
+    "cloud": {
+     "precision": 1.0,
+     "recall": 0.7580526466259357,
+     "f1": 0.8623776404885196,
+     "target_px": 377764,
+     "masked_px": 286365,
+     "bright_px": 0,
+     "bright_masked": 0.0,
+     "tiles": 2
+    },
+    "urban": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "target_px": 0,
+     "masked_px": 9772,
+     "bright_px": 52164,
+     "bright_masked": 0.14759220918641208,
+     "tiles": 2
+    }
+   },
+   "per_tile": {
+    "antakya-south-b": {
+     "precision": 1.0,
+     "recall": 0.4586555346745125,
+     "f1": 0.6288743624132723,
+     "iou": 0.4586555346745125,
+     "tp": 59550,
+     "target_px": 129836,
+     "masked_px": 59550,
+     "bright_px": 0,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 129836,
+     "cloud_masked_px": 59550
+    },
+    "islahiye-a": {
+     "precision": 1.0,
+     "recall": 0.9148422122551708,
+     "f1": 0.9555275169934048,
+     "iou": 0.9148422122551708,
+     "tp": 226815,
+     "target_px": 247928,
+     "masked_px": 226815,
+     "bright_px": 0,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 247928,
+     "cloud_masked_px": 226815
+    },
+    "kahramanmaras-044": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "iou": 0.0,
+     "tp": 0,
+     "target_px": 0,
+     "masked_px": 9772,
+     "bright_px": 34945,
+     "bright_masked_px": 7699,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 0,
+     "cloud_masked_px": 0
+    },
+    "antakya-037": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "iou": 0.0,
+     "tp": 0,
+     "target_px": 0,
+     "masked_px": 0,
+     "bright_px": 17219,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 0,
+     "cloud_masked_px": 0
+    }
+   }
+  },
+  "prototype": {
+   "pooled": {
+    "precision": 0.8318060500329476,
+    "recall": 0.4644751749769698,
+    "f1": 0.5960948182875974,
+    "target_px": 377764,
+    "masked_px": 210941,
+    "bright_px": 52164,
+    "bright_masked": 0.39972011348822944,
+    "tiles": 4
+   },
+   "by_kind": {
+    "cloud": {
+     "precision": 1.0,
+     "recall": 0.4644751749769698,
+     "f1": 0.6343230433855243,
+     "target_px": 377764,
+     "masked_px": 175462,
+     "bright_px": 0,
+     "bright_masked": 0.0,
+     "tiles": 2
+    },
+    "urban": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "target_px": 0,
+     "masked_px": 35479,
+     "bright_px": 52164,
+     "bright_masked": 0.39972011348822944,
+     "tiles": 2
+    }
+   },
+   "per_tile": {
+    "antakya-south-b": {
+     "precision": 1.0,
+     "recall": 0.013917557534119968,
+     "f1": 0.027453035862142313,
+     "iou": 0.013917557534119968,
+     "tp": 1807,
+     "target_px": 129836,
+     "masked_px": 1807,
+     "bright_px": 0,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 129836,
+     "cloud_masked_px": 1807
+    },
+    "islahiye-a": {
+     "precision": 1.0,
+     "recall": 0.7004251234229293,
+     "f1": 0.8238235412718256,
+     "iou": 0.7004251234229293,
+     "tp": 173655,
+     "target_px": 247928,
+     "masked_px": 173655,
+     "bright_px": 0,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 247928,
+     "cloud_masked_px": 173655
+    },
+    "kahramanmaras-044": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "iou": 0.0,
+     "tp": 0,
+     "target_px": 0,
+     "masked_px": 22667,
+     "bright_px": 34945,
+     "bright_masked_px": 13994,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 0,
+     "cloud_masked_px": 0
+    },
+    "antakya-037": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "iou": 0.0,
+     "tp": 0,
+     "target_px": 0,
+     "masked_px": 12812,
+     "bright_px": 17219,
+     "bright_masked_px": 6857,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 0,
+     "cloud_masked_px": 0
+    }
+   }
+  },
+  "old_rule": {
+   "pooled": {
+    "precision": 0.6942073554682581,
+    "recall": 0.4523564977075635,
+    "f1": 0.547774477858575,
+    "target_px": 377764,
+    "masked_px": 246157,
+    "bright_px": 52164,
+    "bright_masked": 0.6005099302200751,
+    "tiles": 4
+   },
+   "by_kind": {
+    "cloud": {
+     "precision": 0.9994443762099439,
+     "recall": 0.4523564977075635,
+     "f1": 0.6228197899563184,
+     "target_px": 377764,
+     "masked_px": 170979,
+     "bright_px": 0,
+     "bright_masked": 0.0,
+     "tiles": 2
+    },
+    "urban": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "target_px": 0,
+     "masked_px": 75178,
+     "bright_px": 52164,
+     "bright_masked": 0.6005099302200751,
+     "tiles": 2
+    }
+   },
+   "per_tile": {
+    "antakya-south-b": {
+     "precision": 0.9277016742770168,
+     "recall": 0.009388767368064327,
+     "f1": 0.018589401448722835,
+     "iou": 0.009381902702203477,
+     "tp": 1219,
+     "target_px": 129836,
+     "masked_px": 1314,
+     "bright_px": 0,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 129836,
+     "cloud_masked_px": 1219
+    },
+    "islahiye-a": {
+     "precision": 1.0,
+     "recall": 0.684331741473331,
+     "f1": 0.8125854600053162,
+     "iou": 0.684331741473331,
+     "tp": 169665,
+     "target_px": 247928,
+     "masked_px": 169665,
+     "bright_px": 0,
+     "bright_masked_px": 0,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 247928,
+     "cloud_masked_px": 169665
+    },
+    "kahramanmaras-044": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "iou": 0.0,
+     "tp": 0,
+     "target_px": 0,
+     "masked_px": 47452,
+     "bright_px": 34945,
+     "bright_masked_px": 21750,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 0,
+     "cloud_masked_px": 0
+    },
+    "antakya-037": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "iou": 0.0,
+     "tp": 0,
+     "target_px": 0,
+     "masked_px": 27726,
+     "bright_px": 17219,
+     "bright_masked_px": 9575,
+     "snow_px": 0,
+     "snow_masked_px": 0,
+     "cloud_px": 0,
+     "cloud_masked_px": 0
+    }
+   }
+  }
+ },
+ "kate_val_prototype": {
+  "damage_masked": 0.003244442640473001,
+  "masked": 0.025679935108531605
+ },
+ "tiles": {
+  "tune": [
+   "nurdagi-a",
+   "antakya-south-a",
+   "kahramanmaras-west",
+   "antakya-south-city"
+  ],
+  "holdout": [
+   "antakya-south-b",
+   "islahiye-a",
+   "kahramanmaras-044",
+   "antakya-037"
+  ]
+ },
+ "top": [
+  {
+   "params": {
+    "bright": 150,
+    "grey": 20,
+    "smooth": 0.08,
+    "min_area": 1600,
+    "grow": 0
+   },
+   "tune": {
+    "precision": 0.9330853264331836,
+    "recall": 0.9842946271529552,
+    "f1": 0.9580061289007142,
+    "target_px": 241064,
+    "masked_px": 254294,
+    "bright_px": 15315,
+    "bright_masked": 0.010643160300359125,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.00016776934421128113,
+    "masked": 0.017325661399147728
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 20,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 3
+   },
+   "tune": {
+    "precision": 0.9448644833656474,
+    "recall": 0.9663201473467626,
+    "f1": 0.955471880755206,
+    "target_px": 241064,
+    "masked_px": 246538,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.00027330167363450635,
+    "masked": 0.012557463212446733
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 20,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 0
+   },
+   "tune": {
+    "precision": 0.9553230912399359,
+    "recall": 0.9539043573490857,
+    "f1": 0.9546131971687736,
+    "target_px": 241064,
+    "masked_px": 240706,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 3.2471485976376994e-05,
+    "masked": 0.009667916731400923
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 20,
+    "smooth": 0.08,
+    "min_area": 1600,
+    "grow": 3
+   },
+   "tune": {
+    "precision": 0.9176118625434292,
+    "recall": 0.9937153618955962,
+    "f1": 0.9541485020542857,
+    "target_px": 241064,
+    "masked_px": 261057,
+    "bright_px": 15315,
+    "bright_masked": 0.017368592882794645,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.0006413118480334456,
+    "masked": 0.02341729944402521
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 20,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 6
+   },
+   "tune": {
+    "precision": 0.9341112283706019,
+    "recall": 0.9730196130488169,
+    "f1": 0.9531685254455278,
+    "target_px": 241064,
+    "masked_px": 251105,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.0007333143916331804,
+    "masked": 0.015180674466219816
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 30,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 0
+   },
+   "tune": {
+    "precision": 0.9494694248317437,
+    "recall": 0.9539043573490857,
+    "f1": 0.951681724310611,
+    "target_px": 241064,
+    "masked_px": 242190,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 3.2471485976376994e-05,
+    "masked": 0.010721293362704191
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 45,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 0
+   },
+   "tune": {
+    "precision": 0.9491049722844772,
+    "recall": 0.9539043573490857,
+    "f1": 0.9514986127978449,
+    "target_px": 241064,
+    "masked_px": 242283,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 3.2471485976376994e-05,
+    "masked": 0.011307716369628906
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 30,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 3
+   },
+   "tune": {
+    "precision": 0.9364133733714419,
+    "recall": 0.9663201473467626,
+    "f1": 0.9511317260992146,
+    "target_px": 241064,
+    "masked_px": 248763,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.00027330167363450635,
+    "masked": 0.014013377102938566
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 45,
+    "smooth": 0.04,
+    "min_area": 1600,
+    "grow": 3
+   },
+   "tune": {
+    "precision": 0.9360521419759784,
+    "recall": 0.9663201473467626,
+    "f1": 0.950945352637047,
+    "target_px": 241064,
+    "masked_px": 248859,
+    "bright_px": 15315,
+    "bright_masked": 0.0,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.00027330167363450635,
+    "masked": 0.014932459050958807
+   }
+  },
+  {
+   "params": {
+    "bright": 150,
+    "grey": 20,
+    "smooth": 0.08,
+    "min_area": 1600,
+    "grow": 6
+   },
+   "tune": {
+    "precision": 0.9031229126169873,
+    "recall": 0.9983489861613514,
+    "f1": 0.9483514794718114,
+    "target_px": 241064,
+    "masked_px": 266482,
+    "bright_px": 15315,
+    "bright_masked": 0.022135161606268366,
+    "tiles": 4
+   },
+   "kate_val": {
+    "damage_masked": 0.001469334740431059,
+    "masked": 0.028536102988503197
+   }
+  }
+ ]
+}

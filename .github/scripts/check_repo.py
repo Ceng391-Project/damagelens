@@ -5,7 +5,7 @@ from pathlib import Path
 
 MAX_MB = 10
 FORBIDDEN = [
-    "data/*", "runs/*", "*/outputs/*", "outputs/*", "labels/*/tiles/*", "labels/*/labels.geojson",
+    "data/*", "runs/*", "*/outputs/*", "outputs/*", "labels/*/tiles/*", "reference/*/tiles/*", "labels/*/labels.geojson",
     "*.pt", "*.pth", "*.ckpt", "*.safetensors", "*.npy", "*.npz", "*.parquet", "*.h5", "*.tif", "*.tiff", "*.grib2",
     "CLAUDE.md", "AGENTS.md", "notes.md", "const.md", "backlog/*", "reports/*", "assets/*", "graphify-out/*",
     "requirements.txt", ".env", "*.env",

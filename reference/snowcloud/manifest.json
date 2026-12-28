@@ -1,0 +1,226 @@
+{
+ "name": "snowcloud",
+ "tile": 512,
+ "gsd": 0.5,
+ "crs": "EPSG:32637",
+ "source": "Maxar Open Data, Kahramanmaras-turkey-earthquake-23 (CC BY-NC 4.0)",
+ "classes": [
+  {
+   "name": "bright",
+   "color": "#f4a261",
+   "key": "3",
+   "label": "bright, not snow (white roof, light rubble, road)"
+  },
+  {
+   "name": "snow",
+   "color": "#4cc9f0",
+   "key": "1",
+   "label": "snow"
+  },
+  {
+   "name": "cloud",
+   "color": "#b388ff",
+   "key": "2",
+   "label": "cloud / haze hiding the ground"
+  },
+  {
+   "name": "unsure",
+   "color": "#8d99ae",
+   "key": "4",
+   "label": "unsure (ignored)"
+  }
+ ],
+ "help": "Done: every snow and cloud area in the post image is drawn; draw clear white roofs and light rubble as 'bright' (not every one, but the large and obvious ones); mark hard cases as 'unsure'. Thin haze counts as cloud only when the ground under it cannot be read.",
+ "tiles": [
+  {
+   "id": "nurdagi-a",
+   "kind": "cloud",
+   "split": "tune",
+   "lon": 36.62672,
+   "lat": 37.12209,
+   "post_date": "2023-02-07",
+   "pre_date": null,
+   "post_items": [
+    "37/031133012103/1040010082698700",
+    "37/031133012112/1040010082698700",
+    "37/031133012121/1040010082698700",
+    "37/031133012130/1040010082698700",
+    "37/031133012103/1050050044DE7E00",
+    "37/031133012112/1050050044DE7E00",
+    "37/031133012121/1050050044DE7E00",
+    "37/031133012130/1050050044DE7E00"
+   ],
+   "pre_items": [],
+   "post_cloud": [
+    81,
+    43,
+    25,
+    50,
+    88,
+    16,
+    29,
+    48
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  },
+  {
+   "id": "antakya-south-a",
+   "kind": "cloud",
+   "split": "tune",
+   "lon": 36.23271,
+   "lat": 36.08784,
+   "post_date": "2023-02-11",
+   "pre_date": null,
+   "post_items": [
+    "37/031133201101/10300100E18CB600",
+    "37/031133201110/10300100E18CB600"
+   ],
+   "pre_items": [],
+   "post_cloud": [
+    66,
+    88
+   ]
+  },
+  {
+   "id": "kahramanmaras-west",
+   "kind": "urban",
+   "split": "tune",
+   "lon": 36.9,
+   "lat": 37.6,
+   "post_date": "2023-02-08",
+   "pre_date": null,
+   "post_items": [
+    "37/031131233230/10300500D9F8D200",
+    "37/031131233232/10300500D9F8D200",
+    "37/031131233233/10300500D9F8D200"
+   ],
+   "pre_items": [],
+   "post_cloud": [
+    0,
+    0,
+    0
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  },
+  {
+   "id": "antakya-south-city",
+   "kind": "urban",
+   "split": "tune",
+   "lon": 36.16,
+   "lat": 36.193,
+   "post_date": "2023-02-08",
+   "pre_date": "2022-12-22",
+   "post_items": [
+    "37/031133023302/10300500D9F8D500",
+    "37/031133023303/10300500D9F8D500",
+    "37/031133023320/10300500D9F8D500",
+    "37/031133023321/10300500D9F8D500"
+   ],
+   "pre_items": [
+    "37/031133023302/10300100DF6BFE00",
+    "37/031133023303/10300100DF6BFE00",
+    "37/031133023320/10300100DF6BFE00",
+    "37/031133023321/10300100DF6BFE00"
+   ],
+   "post_cloud": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  },
+  {
+   "id": "antakya-south-b",
+   "kind": "cloud",
+   "split": "holdout",
+   "lon": 36.26028,
+   "lat": 36.09964,
+   "post_date": "2023-02-11",
+   "pre_date": null,
+   "post_items": [
+    "37/031133023332/10300100E18CB600",
+    "37/031133201110/10300100E18CB600"
+   ],
+   "pre_items": [],
+   "post_cloud": [
+    62,
+    88
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  },
+  {
+   "id": "islahiye-a",
+   "kind": "cloud",
+   "split": "holdout",
+   "lon": 36.69818,
+   "lat": 37.08928,
+   "post_date": "2023-02-07",
+   "pre_date": null,
+   "post_items": [
+    "37/031133012130/1040010082698700",
+    "37/031133012131/1040010082698700",
+    "37/031133012130/1050050044DE7E00",
+    "37/031133012131/1050050044DE7E00"
+   ],
+   "pre_items": [],
+   "post_cloud": [
+    50,
+    66,
+    48,
+    84
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  },
+  {
+   "id": "kahramanmaras-044",
+   "kind": "urban",
+   "split": "holdout",
+   "lon": 36.92654,
+   "lat": 37.58157,
+   "post_date": "2023-02-08",
+   "pre_date": "2022-07-26",
+   "post_items": [
+    "37/031131233233/10300500D9F8D200",
+    "37/031133011011/10300500D9F8D200"
+   ],
+   "pre_items": [
+    "37/031131233233/10300100D797E100",
+    "37/031133011011/10300100D797E100"
+   ],
+   "post_cloud": [
+    0,
+    0
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  },
+  {
+   "id": "antakya-037",
+   "kind": "urban",
+   "split": "holdout",
+   "lon": 36.16431,
+   "lat": 36.20895,
+   "post_date": "2023-02-08",
+   "pre_date": "2022-12-22",
+   "post_items": [
+    "37/031133023302/10300500D9F8D500",
+    "37/031133023303/10300500D9F8D500",
+    "37/031133023320/10300500D9F8D500",
+    "37/031133023321/10300500D9F8D500"
+   ],
+   "pre_items": [
+    "37/031133023302/10300100DF6BFE00",
+    "37/031133023303/10300100DF6BFE00",
+    "37/031133023320/10300100DF6BFE00",
+    "37/031133023321/10300100DF6BFE00"
+   ],
+   "post_cloud": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "drafted_by": "Claude Opus 5.6"
+  }
+ ]
+}

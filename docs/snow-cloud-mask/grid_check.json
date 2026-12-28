@@ -1,0 +1,82 @@
+{
+ "created": "2026-12-28T15:24:37+00:00",
+ "level": "pixel",
+ "split": "tune",
+ "grid": {
+  "bright": [
+   90,
+   110,
+   130,
+   150,
+   170
+  ],
+  "grey": [
+   10,
+   15,
+   20,
+   30
+  ],
+  "smooth": [
+   0.04,
+   0.08,
+   0.16
+  ],
+  "min_area": [
+   400,
+   1600,
+   6400
+  ],
+  "grow": [
+   0,
+   3
+  ]
+ },
+ "trials": 360,
+ "feasible": 170,
+ "best": {
+  "params": {
+   "bright": 150,
+   "grey": 15,
+   "smooth": 0.08,
+   "min_area": 1600,
+   "grow": 0
+  },
+  "tune": {
+   "precision": 0.9473968265390565,
+   "recall": 0.9830542926359804,
+   "f1": 0.9648962441037375,
+   "target_px": 241064,
+   "masked_px": 250137,
+   "bright_px": 15315,
+   "bright_masked": 0.009729023832843617,
+   "tiles": 4
+  },
+  "kate_val": {
+   "damage_masked": 0.00016776934421128113,
+   "masked": 0.016576766967773438
+  }
+ },
+ "chosen": {
+  "params": {
+   "bright": 150,
+   "grey": 20,
+   "smooth": 0.08,
+   "min_area": 1600,
+   "grow": 0
+  },
+  "tune": {
+   "precision": 0.9330853264331836,
+   "recall": 0.9842946271529552,
+   "f1": 0.9580061289007142,
+   "target_px": 241064,
+   "masked_px": 254294,
+   "bright_px": 15315,
+   "bright_masked": 0.010643160300359125,
+   "tiles": 4
+  },
+  "kate_val": {
+   "damage_masked": 0.00016776934421128113,
+   "masked": 0.017325661399147728
+  }
+ }
+}

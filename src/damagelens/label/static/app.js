@@ -1,13 +1,18 @@
 "use strict";
-const COLORS = { damaged: "#ff9f1c", destroyed: "#e63946", intact: "#2ec4b6" };
-const KEY_CLS = { "1": "damaged", "2": "destroyed", "3": "intact" };
+// a manifest may define its own classes (e.g. the snow/cloud reference set); these are the damage-labeling defaults
+const DEFAULT_CLASSES = [
+  { name: "damaged", color: "#ff9f1c", key: "1", label: "damaged" },
+  { name: "destroyed", color: "#e63946", key: "2", label: "destroyed" },
+  { name: "intact", color: "#2ec4b6", key: "3", label: "intact building" },
+];
+let CLASSES = DEFAULT_CLASSES, COLORS = {}, KEY_CLS = {};
 const $ = (id) => document.getElementById(id);
 const canvases = [$("c-pre"), $("c-post")];
 const ctx = canvases.map((c) => c.getContext("2d"));
 
 let manifest = null, order = [], idx = 0;
 let ann = null, imgs = { pre: null, post: null };
-let cls = "damaged", draft = [], selected = -1, hide = false, blink = false, rot = 0;
+let cls = null, draft = [], selected = -1, hide = false, blink = false, rot = 0;
 let view = { s: 1, x: 0, y: 0 };            // image px -> canvas px: c = s * p + (x, y)
 let saveTimer = null, saving = false, dirty = false;
 
@@ -26,6 +31,8 @@ function loadImage(src) {
   return new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 }
 
+function tileMeta(id) { return manifest.tiles.find((t) => t.id === id) || {}; }
+
 function shardFilter() {
   const s = $("shard").value;
   order = manifest.tiles.map((t, i) => ({ id: t.id, i })).filter((t) => s === "all" || t.i % 3 === Number(s)).map((t) => t.id);
@@ -43,7 +50,10 @@ async function openTile(i) {
   const id = order[idx];
   store.set(`dl-last-${manifest.name}`, id);
   $("tile-name").textContent = `${id} (${idx + 1}/${order.length})`;
-  [ann, imgs.pre, imgs.post] = await Promise.all([api(`/api/ann/${id}`), loadImage(`/tiles/${id}_pre.png`), loadImage(`/tiles/${id}_post.png`)]);
+  [ann, imgs.pre, imgs.post] = await Promise.all([api(`/api/ann/${id}`), loadImage(`/tiles/${id}_pre.png`).catch(() => null), loadImage(`/tiles/${id}_post.png`)]);
+  const t = tileMeta(id);
+  $("pre-date").textContent = imgs.pre ? t.pre_date || manifest.pre_date || "" : "no pre image";
+  $("post-date").textContent = t.post_date || manifest.post_date || "";
   ann.polygons = ann.polygons || [];
   draft = []; selected = -1; dirty = false;
   resetView(); setStatusChip(); updateCounts(); draw();
@@ -54,9 +64,9 @@ function setStatusChip() {
 }
 
 function updateCounts() {
-  const n = { damaged: 0, destroyed: 0, intact: 0 };
+  const n = Object.fromEntries(CLASSES.map((c) => [c.name, 0]));
   ann.polygons.forEach((p) => n[p.cls]++);
-  $("counts").textContent = `this tile: ${n.damaged} damaged, ${n.destroyed} destroyed, ${n.intact} intact`;
+  $("counts").textContent = "this tile: " + CLASSES.map((c) => `${n[c.name]} ${c.name}`).join(", ");
 }
 
 function resetView() {
@@ -239,17 +249,30 @@ $("next").onclick = () => openTile(idx + 1);
 $("next-todo").onclick = nextTodo;
 $("mark-done").onclick = () => setStatus("done");
 $("mark-skip").onclick = () => setStatus("skip");
-document.querySelectorAll(".cls").forEach((b) => (b.onclick = () => setClass(b.dataset.cls)));
 $("user").value = store.get("dl-user", "");
 $("user").onchange = () => store.set("dl-user", $("user").value.trim());
 $("shard").onchange = () => { store.set("dl-shard", $("shard").value); shardFilter(); updateProgress(); openTile(0); };
 window.addEventListener("resize", fitCanvases);
 window.addEventListener("beforeunload", (e) => { if (dirty) { flush(); e.preventDefault(); } });
 
+function setupClasses(list) {
+  CLASSES = list; COLORS = Object.fromEntries(list.map((c) => [c.name, c.color]));
+  KEY_CLS = Object.fromEntries(list.map((c) => [c.key, c.name]));
+  const box = $("classes"); box.textContent = "";
+  [...list].sort((a, b) => a.key.localeCompare(b.key)).forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "cls"; b.dataset.cls = c.name; b.style.borderLeftColor = c.color;
+    const k = document.createElement("kbd"); k.textContent = c.key;
+    b.append(k, ` ${c.label}`); b.onclick = () => setClass(c.name); box.append(b);
+  });
+  setClass([...list].sort((a, b) => a.key.localeCompare(b.key))[0].name);
+}
+
 (async function init() {
   manifest = await api("/api/manifest");
   document.title = `DamageLens labeling · ${manifest.name}`;
-  $("pre-date").textContent = manifest.pre_date; $("post-date").textContent = manifest.post_date;
+  setupClasses(manifest.classes || DEFAULT_CLASSES);
+  if (manifest.help) $("help").textContent = manifest.help;
   $("shard").value = store.get("dl-shard", "all");
   shardFilter(); updateProgress(); fitCanvases();
   const last = order.indexOf(store.get(`dl-last-${manifest.name}`, ""));
