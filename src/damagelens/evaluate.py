@@ -47,7 +47,6 @@ def evaluate_baselines(names=tuple(BASELINES), split="test"):
 
 
 def aggregate_scores(runs: list[dict[str, float]]) -> dict[str, dict[str, float]]:
-    """Compute mean, std (population, safe for n=1), min and max per metric across runs."""
     if not runs:
         return {}
     keys = sorted(set().union(*(r.keys() for r in runs)))
@@ -56,7 +55,7 @@ def aggregate_scores(runs: list[dict[str, float]]) -> dict[str, dict[str, float]
         vals = np.array([float(r[k]) for r in runs if k in r], dtype=float)
         summary[k] = {
             "mean": float(vals.mean()),
-            "std": float(vals.std(ddof=0)),
+            "std": float(vals.std(ddof=1)) if len(vals) > 1 else 0.0,
             "min": float(vals.min()),
             "max": float(vals.max()),
             "n": int(len(vals)),
@@ -65,7 +64,6 @@ def aggregate_scores(runs: list[dict[str, float]]) -> dict[str, dict[str, float]
 
 
 def summarize_runs(paths: list[Path], split="test", shifts=(0,), register=None) -> dict:
-    """Evaluate multiple seed checkpoints (or read their metrics) and report mean ± std."""
     per_run = {}
     by_shift: dict[float, list[dict[str, float]]] = {}
     for p in paths:
@@ -82,7 +80,7 @@ def summarize_runs(paths: list[Path], split="test", shifts=(0,), register=None) 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Evaluate a model and/or the classical baselines on KATE-CD")
     ap.add_argument("--model", type=Path)
-    ap.add_argument("--models", type=Path, nargs="+", help="multiple seed checkpoints to aggregate (mean ± std)")
+    ap.add_argument("--models", type=Path, nargs="+", help="checkpoints of several seeds; reports mean and sample std")
     ap.add_argument("--baselines", nargs="*", default=None, help=f"subset of {list(BASELINES)}; empty = all")
     ap.add_argument("--shifts", type=float, nargs="*", default=[0])
     ap.add_argument("--register", nargs="?", const="phase", choices=["phase", "phase_hann", "orb"], help="register pre onto post before inference (default: phase)")

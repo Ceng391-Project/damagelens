@@ -110,8 +110,9 @@ def test_aggregate_scores_multiseed():
     ]
     s = aggregate_scores(runs)
     assert np.isclose(s["f1"]["mean"], 0.60)
-    assert np.isclose(s["f1"]["std"], np.std([0.50, 0.60, 0.70], ddof=0))
+    assert np.isclose(s["f1"]["std"], 0.10)
     assert s["f1"]["min"] == 0.50 and s["f1"]["max"] == 0.70 and s["f1"]["n"] == 3
+    assert aggregate_scores(runs[:1])["f1"]["std"] == 0.0
     assert aggregate_scores([]) == {}
 
 
