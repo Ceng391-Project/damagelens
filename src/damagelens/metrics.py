@@ -44,3 +44,34 @@ def building_confusion(gt: np.ndarray, pred: np.ndarray, min_cover: float = 0.2)
         q = np.bincount(p, minlength=5)[1:5].argmax() + 1 if len(p) > min_cover * reg.sum() else 0
         out[g, q] += 1
     return out
+
+
+def binary_building_scores(pred_mask: np.ndarray, polygons: list[dict], size: int | None = None, min_cover: float = 0.2) -> dict:
+    """Building-level binary scores: damaged/destroyed polygons are positive, intact are negative."""
+    from PIL import Image, ImageDraw
+    pred = np.asarray(pred_mask, bool)
+    h, w = pred.shape if size is None else (size, size)
+    tp = fp = fn = tn = 0
+    for poly in polygons:
+        pts = poly.get("points", [])
+        if len(pts) < 3:
+            continue
+        img = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(img).polygon([tuple(pt) for pt in pts], fill=1)
+        reg = np.array(img, bool)
+        area = int(reg.sum())
+        if area == 0:
+            continue
+        pred_pos = (int(pred[reg].sum()) / area) >= min_cover
+        gt_pos = poly.get("cls") in ("damaged", "destroyed")
+        if gt_pos and pred_pos:
+            tp += 1
+        elif not gt_pos and pred_pos:
+            fp += 1
+        elif gt_pos and not pred_pos:
+            fn += 1
+        else:
+            tn += 1
+    p = tp / max(tp + fp, 1)
+    r = tp / max(tp + fn, 1)
+    return dict(tp=tp, fp=fp, fn=fn, tn=tn, precision=p, recall=r, f1=2 * p * r / max(p + r, 1e-9))

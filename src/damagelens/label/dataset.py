@@ -42,6 +42,18 @@ def load_labeled(name: str, root: Path = REPO_ROOT / "labels", binary: bool = Tr
     return out
 
 
+def split_labeled(pairs: list[Pair], train_frac: float = 0.7, seed: int = 0) -> tuple[list[Pair], list[Pair]]:
+    """Deterministically split labeled tiles into non-overlapping (train, test) sets."""
+    if not pairs:
+        return [], []
+    ordered = sorted(pairs, key=lambda p: p.meta.get("tile", ""))
+    perm = np.random.default_rng(seed).permutation(len(ordered))
+    n_train = max(1, min(len(ordered) - 1, int(round(len(ordered) * train_frac)))) if len(ordered) > 1 else 1
+    train = [ordered[i] for i in perm[:n_train]]
+    test = [ordered[i] for i in perm[n_train:]]
+    return train, test
+
+
 def to_geojson(name: str, root: Path = REPO_ROOT / "labels") -> dict:
     area = root / name; m = json.load(open(area / "manifest.json"))
     to_ll = Transformer.from_crs(m["crs"], "EPSG:4326", always_xy=True)
